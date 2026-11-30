@@ -96,6 +96,22 @@ export const validateConfig = (config: any) => {
   ) {
     errors.push(`'exclude_tags' must be a string or list of strings`);
   }
+
+  if (hasKey(config, 'default_entity') && !isTypeString(config.default_entity)) {
+    errors.push(`'default_entity' must be a string`);
+  }
+
+  if (hasKey(config, 'default_action') && !isTypeString(config.default_action)) {
+    errors.push(`'default_action' must be a string`);
+  }
+
+  if (hasKey(config, 'lock_entity') && !isTypeBoolean(config.lock_entity)) {
+    errors.push(`'lock_entity' must be a boolean`);
+  }
+
+  if (hasKey(config, 'open_editor') && !isTypeBoolean(config.open_editor)) {
+    errors.push(`'open_editor' must be a boolean`);
+  }
   if (errors.length) {
     throw new Error(
       `Invalid configuration provided (${errors.length} error${errors.length > 1 ? 's' : ''}): ${errors.join(', ')}.`
