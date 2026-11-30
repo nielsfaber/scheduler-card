@@ -303,6 +303,25 @@ Configuration is not *necessary*, except for defining a set of entities which yo
 | `display_options`        | dictionary     | none                        | Configure which properties are displayed in the overview.<br>See [display options](#display-options) for more info.                                                                                                                                                                                           |
 | `tags`                   | string/list    | none                        | Filter schedules on one or more tags.<br>See [tags](#tags) for more info.                                                                                                                                                                                                                                     |
 | `exclude_tags`           | string/list    | none                        | Eliminate items from the schedules filtered by `tags`.<br>See [tags](#tags) for more info.                                                                                                                                                                                                                    |
+### Events editor
+
+Choose **Events** as the default editor in the card settings, or set `default_editor: events` in YAML. Choose an entity, then add actions at fixed times. Open **Action parameters** to set values such as light brightness.
+
+```yaml
+type: custom:scheduler-card
+include:
+  - light.dining_room
+default_editor: events
+default_entity: light.dining_room
+default_action: turn_on
+lock_entity: true
+open_editor: true
+```
+
+The last action carries over to the start of the next day. Existing schedules that have gaps, different conditions per slot, sun-relative times, or multiple actions per slot keep using the timeline editor. The usual editor remains the default for cards that do not opt in.
+
+In Events mode, `default_entity` provides the initial entity, `default_action` optionally adds the first action, `lock_entity` marks the configured entity as fixed, and `open_editor` opens the editor when the card is first displayed.
+
 ### Standard configuration
 
 The card includes a _standard configuration_.
