@@ -144,8 +144,8 @@ export class SchedulerCardEditor extends LitElement {
             }}
           >
             <ha-icon
-              icon="${this._config.default_editor != EditorMode.Scheme ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
-              class="${this._config.default_editor != EditorMode.Scheme ? 'checked' : ''}"
+              icon="${(this._config.default_editor ?? EditorMode.Single) === EditorMode.Single ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
+              class="${(this._config.default_editor ?? EditorMode.Single) === EditorMode.Single ? 'checked' : ''}"
             ></ha-icon>
             <span>${localize('ui.panel.card_editor.fields.default_editor.options.single', this.hass)}</span>
           </div>
@@ -160,6 +160,13 @@ export class SchedulerCardEditor extends LitElement {
               class="${this._config.default_editor == EditorMode.Scheme ? 'checked' : ''}"
             ></ha-icon>
             <span>${localize('ui.panel.card_editor.fields.default_editor.options.scheme', this.hass)}</span>
+          </div>
+          <div class="column radio" @click=${() => this._updateConfig({ default_editor: EditorMode.Events })}>
+            <ha-icon
+              icon="${this._config.default_editor === EditorMode.Events ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
+              class="${this._config.default_editor === EditorMode.Events ? 'checked' : ''}"
+            ></ha-icon>
+            <span>${localize('ui.panel.card_editor.fields.default_editor.options.events', this.hass)}</span>
           </div>
         </div>
 
