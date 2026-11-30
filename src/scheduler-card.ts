@@ -57,6 +57,10 @@ export class SchedulerCard extends LitElement {
         customize: { ...extraConfig, ...(this._config.customize || {}) },
       };
     });
+
+    if (this._config.open_editor && this._config.default_editor === EditorMode.Events) {
+      this._addClick();
+    }
   }
 
   protected willUpdate(): void {
@@ -349,12 +353,23 @@ export class SchedulerCard extends LitElement {
     });
   }
 
-  private _addClick(_ev: Event) {
+  private _addClick() {
     const defaultTags = [this._config.tags || []].flat().filter((e) => !['none', 'disabled', 'enabled'].includes(e));
-    let clonedConfig: Schedule =
+    const clonedConfig: Schedule =
       this._config.default_editor == EditorMode.Scheme
         ? JSON.parse(JSON.stringify(defaultTimeSchemeConfig))
         : JSON.parse(JSON.stringify(defaultSingleTimerConfig));
+    if (this._config.default_editor === EditorMode.Events && this._config.default_action) {
+      const include = this._config.include;
+      const entity = this._config.default_entity || (include?.length === 1 ? include[0] : undefined);
+      if (entity && this.hass.states[entity] && entityIncludedByConfig(entity, this._config)) {
+        const configuredService = this._config.default_action;
+        const service = configuredService.includes('.')
+          ? configuredService
+          : `${entity.split('.')[0]}.${configuredService}`;
+        clonedConfig.entries[0].slots[1].actions = [{ service, service_data: {}, target: { entity_id: entity } }];
+      }
+    }
     const params: SchedulerDialogParams = {
       schedule: { ...clonedConfig, tags: defaultTags.length == 1 ? defaultTags : [] },
       cardConfig: this._config,
