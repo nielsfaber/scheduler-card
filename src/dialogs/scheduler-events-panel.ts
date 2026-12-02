@@ -48,7 +48,8 @@ export class SchedulerEventsPanel extends LitElement {
   @property({ attribute: false }) public config!: CardConfig;
   @property({ attribute: false }) schedule!: Schedule;
 
-  @state() private _selectedEntity?: string;
+  /** Entities selected for every action in this events schedule. */
+  @state() private _selectedEntities: string[] = [];
 
   /** The events derived from the current schedule's timeslots */
   @state() private _events: ScheduleEvent[] = [];
@@ -104,32 +105,42 @@ export class SchedulerEventsPanel extends LitElement {
     this.dispatchEvent(new CustomEvent('schedule-changed', { detail: { schedule: this.schedule } }));
   }
 
-  /** Find the first entity_id used in the schedule across all events. */
-  private _getPrimaryEntity(): string | undefined {
+  /** Find all entity_ids used in the schedule across all events. */
+  private _getSelectedEntities(): string[] {
     for (const ev of this._events) {
       const ids = ev.action.target?.entity_id;
       if (ids) {
-        return Array.isArray(ids) ? ids[0] : ids;
+        return Array.isArray(ids) ? ids : [ids];
       }
     }
-    const include = this.config.include;
-    const configured =
-      this._selectedEntity || this.config.default_entity || (include?.length === 1 ? include[0] : undefined);
-    return configured && this.hass.states[configured] && entityIncludedByConfig(configured, this.config)
-      ? configured
-      : undefined;
+    const configured = this._selectedEntities.length
+      ? this._selectedEntities
+      : this.config.default_entity
+        ? [this.config.default_entity]
+        : this.config.include?.length === 1
+          ? [this.config.include[0]]
+          : [];
+    return configured.filter(
+      (entityId) => this.hass.states[entityId] && entityIncludedByConfig(entityId, this.config)
+    );
+  }
+
+  private _getPrimaryEntity(): string | undefined {
+    return this._getSelectedEntities()[0];
   }
 
   render() {
-    const primaryEntity = this._getPrimaryEntity();
-    const isLocked = !!this.config.lock_entity && primaryEntity === this.config.default_entity;
+    const selectedEntities = this._getSelectedEntities();
+    const primaryEntity = selectedEntities[0];
+    const isLocked =
+      !!this.config.lock_entity && selectedEntities.length === 1 && primaryEntity === this.config.default_entity;
 
     return html`
       <div class="events-editor">
         <div class="events-header">
           <div class="entity-info">
             ${
-              primaryEntity
+              isLocked
                 ? html`
                     <div class="entity-display">
                       <state-badge
@@ -151,8 +162,9 @@ export class SchedulerEventsPanel extends LitElement {
                     <scheduler-entity-picker
                       .hass=${this.hass}
                       .config=${this.config}
-                      .value=${[]}
-                      @value-changed=${this._selectEntity}
+                      .value=${selectedEntities}
+                      ?multiple=${true}
+                      @value-changed=${this._selectEntities}
                     >
                     </scheduler-entity-picker>
                   `
@@ -272,8 +284,20 @@ export class SchedulerEventsPanel extends LitElement {
     if (section instanceof HTMLElement) section.toggleAttribute('expanded');
   }
 
-  private _selectEntity(ev: CustomEvent) {
-    this._selectedEntity = (ev.detail.value as string[] | undefined)?.[0];
+  private _selectEntities(ev: CustomEvent) {
+    const entityIds = (ev.detail.value as string[] | undefined) || [];
+    this._selectedEntities = entityIds;
+
+    const updatedEvents = this._events.map((ev) => ({
+      ...ev,
+      action: {
+        ...ev.action,
+        target: entityIds.length
+          ? { entity_id: entityIds.length === 1 ? entityIds[0] : entityIds }
+          : undefined,
+      },
+    }));
+    this._applyEvents(updatedEvents);
   }
 
   private _updateEventTime(idx: number, newTime: Time) {
@@ -319,12 +343,16 @@ export class SchedulerEventsPanel extends LitElement {
   }
 
   private _showActionDialog(clickEv: Event, idx?: number) {
-    const primaryEntity = this._getPrimaryEntity();
+    const selectedEntities = this._getSelectedEntities();
+    const primaryEntity = selectedEntities[0];
     if (!primaryEntity) return;
+    const domains = [...new Set(selectedEntities.map((entity) => computeDomain(entity)))];
     const params: DialogSelectActionParams = {
       cancel: () => {},
       confirm: (newAction: Action) => {
-        const target = newAction.target ? { entity_id: primaryEntity } : undefined;
+        const target = newAction.target
+          ? { entity_id: selectedEntities.length === 1 ? selectedEntities[0] : selectedEntities }
+          : undefined;
         const action = { ...newAction, target };
         if (idx === undefined) {
           this._addEvent(action);
@@ -334,8 +362,8 @@ export class SchedulerEventsPanel extends LitElement {
           this._applyEvents(events);
         }
       },
-      domainFilter: [computeDomain(primaryEntity)],
-      entityFilter: [primaryEntity],
+      domainFilter: domains,
+      entityFilter: selectedEntities,
       cardConfig: this.config,
     };
 
