@@ -136,6 +136,8 @@
         "stop_time": "End time",
         "action": "Action",
         "add_action": "Add action",
+        "action_parameters": "Action parameters",
+        "locked_entity": "Locked",
         "select_timeslot": "Select a timeslot",
         "toggle_single_mode": "To single mode",
         "toggle_scheme_mode": "To scheme mode",
@@ -199,7 +201,8 @@
             "heading": "Default time editor",
             "options": {
               "single": "Single schedule mode",
-              "scheme": "Time scheme mode"
+              "scheme": "Time scheme mode",
+              "events": "Events"
             }
           },
           "sort_by": {

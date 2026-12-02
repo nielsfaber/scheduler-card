@@ -18,9 +18,11 @@ import { parseTimeBar } from '../data/time/parse_time_bar';
 import { hassLocalize } from '../localize/hassLocalize';
 import { convertSchemeToSingle } from '../data/schedule/convert_scheme_to_single';
 import { isDefined } from '../lib/is_defined';
+import { canRepresentAsEvents } from '../data/schedule/events_conversion';
 
 import './scheduler-main-panel';
 import './scheduler-options-panel';
+import './scheduler-events-panel';
 import './generic-dialog';
 import { defaultSingleTimerConfig, defaultTimeSchemeConfig } from '../const';
 
@@ -65,6 +67,17 @@ export class DialogSchedulerEditor extends LitElement {
     this._panel = 'main';
     this.large = false;
 
+    const defaultEditor = params.cardConfig.default_editor || EditorMode.Single;
+    const slots = this.schedule.entries[this.selectedEntry!].slots;
+    if (
+      defaultEditor === EditorMode.Events &&
+      (!params.editItem || (this.schedule.entries.length === 1 && canRepresentAsEvents(slots)))
+    ) {
+      this.viewMode = EditorMode.Events;
+      await this.updateComplete;
+      return;
+    }
+
     const isTimeSchemeType =
       this.schedule.entries[this.selectedEntry!].slots.filter((e) => e.actions.length && isDefined(e.stop)).length >
         0 ||
@@ -74,7 +87,7 @@ export class DialogSchedulerEditor extends LitElement {
     const slotIdx = this.schedule.entries[this.selectedEntry!].slots.findIndex((e) => e.actions.length);
     this.selectedSlot = slotIdx >= 0 ? slotIdx : null;
 
-    this.viewMode = isTimeSchemeType ? EditorMode.Scheme : this._params?.cardConfig.default_editor || EditorMode.Single;
+    this.viewMode = isTimeSchemeType || defaultEditor === EditorMode.Scheme ? EditorMode.Scheme : EditorMode.Single;
 
     await this.updateComplete;
   }
@@ -135,19 +148,29 @@ export class DialogSchedulerEditor extends LitElement {
         <div class="content">
           ${
             this._panel == 'main'
-              ? html`
-                  <scheduler-main-panel
-                    .hass=${this.hass}
-                    .config=${this._params.cardConfig}
-                    .schedule=${this.schedule}
-                    .large=${this.large}
-                    @change=${this._updateSchedule}
-                    @setViewMode=${this._setViewMode}
-                    .viewMode=${this._viewMode}
-                    .selectedSlot=${this.selectedSlot}
-                  >
-                  </scheduler-main-panel>
-                `
+              ? this._viewMode === EditorMode.Events
+                ? html`
+                    <scheduler-events-panel
+                      .hass=${this.hass}
+                      .config=${this._params.cardConfig}
+                      .schedule=${this.schedule}
+                      @schedule-changed=${this._updateSchedule}
+                      @setViewMode=${this._setViewMode}
+                    ></scheduler-events-panel>
+                  `
+                : html`
+                    <scheduler-main-panel
+                      .hass=${this.hass}
+                      .config=${this._params.cardConfig}
+                      .schedule=${this.schedule}
+                      .large=${this.large}
+                      @change=${this._updateSchedule}
+                      @setViewMode=${this._setViewMode}
+                      .viewMode=${this._viewMode}
+                      .selectedSlot=${this.selectedSlot}
+                    >
+                    </scheduler-main-panel>
+                  `
               : html`
                   <scheduler-options-panel
                     .hass=${this.hass}

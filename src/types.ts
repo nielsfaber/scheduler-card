@@ -17,11 +17,20 @@ export interface CardConfig {
   tags?: string[] | string;
   exclude_tags?: string[] | string;
   show_add_button?: boolean;
+  /** Pre-select this entity when creating a new schedule */
+  default_entity?: string;
+  /** Pre-select this action (service name) when creating a new schedule */
+  default_action?: string;
+  /** Prevent changing the entity in the editor */
+  lock_entity?: boolean;
+  /** Open the new-schedule editor immediately when the card is displayed */
+  open_editor?: boolean;
 }
 
 export enum EditorMode {
   Single = 'single',
   Scheme = 'scheme',
+  Events = 'events',
 }
 export interface ConditionConfig {
   type: TConditionLogicType;
