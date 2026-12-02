@@ -364,6 +364,23 @@ describe('canRepresentAsEvents', () => {
     expect(canRepresentAsEvents(slots)).toBe(false);
   });
 
+  it('returns true for one shared set of multiple entities', () => {
+    const entities = ['light.living_room', 'switch.mateo_prise_bureau'];
+    const slots: Timeslot[] = [
+      slot('00:00:00', '08:00:00', {
+        service: 'homeassistant.turn_on',
+        target: { entity_id: entities },
+        service_data: {},
+      }),
+      slot('08:00:00', '00:00:00', {
+        service: 'homeassistant.turn_off',
+        target: { entity_id: [...entities].reverse() },
+        service_data: {},
+      }),
+    ];
+    expect(canRepresentAsEvents(slots)).toBe(true);
+  });
+
   it('returns false for empty slots array', () => {
     expect(canRepresentAsEvents([])).toBe(false);
   });
