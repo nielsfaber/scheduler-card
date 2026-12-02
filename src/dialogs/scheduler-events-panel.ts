@@ -1,6 +1,6 @@
-import { mdiDelete } from '@mdi/js';
-import { CSSResultGroup, LitElement, css, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { mdiDelete, mdiDotsVertical, mdiPlus } from "@mdi/js";
+import { CSSResultGroup, LitElement, css, html, nothing } from "lit";
+import { customElement, property, state } from "lit/decorators";
 import {
   Action,
   CardConfig,
@@ -10,55 +10,71 @@ import {
   ScheduleEntry,
   TConditionLogicType,
   Time,
-} from '../types';
-import { actionConfig } from '../data/actions/action_config';
-import { computeDomain } from '../lib/entity';
-import { HomeAssistant } from '../lib/types';
-import { localize } from '../localize/localize';
-import { formatActionDisplay } from '../data/format/format_action_display';
-import { computeActionIcon } from '../data/format/compute_action_icon';
-import { fireEvent } from '../lib/fire_event';
-import { useAmPm } from '../lib/use_am_pm';
-import { hassLocalize } from '../localize/hassLocalize';
-import { computeEntityDisplay } from '../data/format/compute_entity_display';
-import { capitalizeFirstLetter } from '../lib/capitalize_first_letter';
-import { formatFieldDisplay } from '../data/format/format_field_display';
-import { selectorConfig } from '../data/selectors/selector_config';
-import { isSupportedSelector } from '../data/selectors/is_supported_selector';
-import {
-  eventsToScheme,
-  schemeToEvents,
-  Event as ScheduleEvent,
-  compareTime,
-} from '../data/schedule/events_conversion';
-import { DEFAULT_TIME_STEP } from '../const';
-import { timeToString } from '../data/time/time_to_string';
-import { entityIncludedByConfig } from '../data/actions/entity_included_by_config';
-import { DialogSelectActionParams } from './dialog-select-action';
+  Timeslot,
+} from "../types";
+import { actionConfig } from "../data/actions/action_config";
+import { computeDomain } from "../lib/entity";
+import { computeTimestamp } from "../data/time/compute_timestamp";
+import { HomeAssistant } from "../lib/types";
+import { localize } from "../localize/localize";
+import { formatActionDisplay } from "../data/format/format_action_display";
+import { computeActionIcon } from "../data/format/compute_action_icon";
+import { fireEvent } from "../lib/fire_event";
+import { useAmPm } from "../lib/use_am_pm";
+import { hassLocalize } from "../localize/hassLocalize";
+import { isDefined } from "../lib/is_defined";
+import { computeEntityDisplay } from "../data/format/compute_entity_display";
+import { capitalizeFirstLetter } from "../lib/capitalize_first_letter";
+import { formatFieldDisplay } from "../data/format/format_field_display";
+import { selectorConfig } from "../data/selectors/selector_config";
+import { isSupportedSelector } from "../data/selectors/is_supported_selector";
+import { defaultSelectorValue } from "../data/selectors/default_selector_value";
+import { NumberSelector, Selector } from "../lib/selector";
+import { eventsToScheme, schemeToEvents, Event, compareTime } from "../data/schedule/events_conversion";
+import { DEFAULT_TIME_STEP } from "../const";
+import { HassEntity } from "home-assistant-js-websocket";
 
-import '../components/scheduler-time-picker';
-import '../components/scheduler-entity-picker';
-import '../components/scheduler-settings-row';
-import '../components/scheduler-collapsible-section';
-import '../components/scheduler-combo-selector';
+import "../components/scheduler-time-picker";
+import "../components/scheduler-entity-picker";
+import "../components/scheduler-settings-row";
+import "../components/scheduler-collapsible-section";
+import "../components/scheduler-combo-selector";
 
-@customElement('scheduler-events-panel')
+export interface EventsPanelEvent {
+  /** The time in "HH:MM:SS" */
+  time: string;
+  /** The action to apply */
+  action: Action;
+}
+
+@customElement("scheduler-events-panel")
 export class SchedulerEventsPanel extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @property({ attribute: false }) public config!: CardConfig;
-  @property({ attribute: false }) schedule!: Schedule;
+  @property({ type: Boolean }) large = false;
 
-  /** Entities selected for every action in this events schedule. */
-  @state() private _selectedEntities: string[] = [];
+  @state() schedule!: Schedule;
+  @state() selectedEntry: number | null = 0;
 
   /** The events derived from the current schedule's timeslots */
-  @state() private _events: ScheduleEvent[] = [];
+  @state() _events: Event[] = [];
+
+  /** Whether the schedule was originally opened in events mode */
+  @state() _eventsMode: boolean = false;
+
+  /** Entities selected for every action in this events schedule. */
+  @state() _selectedEntities: string[] = [];
 
   shouldUpdate(changedProps: Map<string, unknown>) {
-    if (changedProps.has('schedule')) {
+    if (changedProps.has("schedule")) {
       this._syncEventsFromSchedule();
     }
     return true;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._syncEventsFromSchedule();
   }
 
   /** Convert the internal scheme to events for display. */
@@ -67,7 +83,7 @@ export class SchedulerEventsPanel extends LitElement {
       this._events = [];
       return;
     }
-    const slots = this.schedule.entries[0]?.slots || [];
+    const slots = this.schedule.entries[this.selectedEntry!]?.slots || [];
     if (slots.length === 0) {
       this._events = [];
       return;
@@ -76,7 +92,7 @@ export class SchedulerEventsPanel extends LitElement {
   }
 
   /** Convert current events back to scheme and update schedule. */
-  private _applyEvents(events: ScheduleEvent[]) {
+  private _applyEvents(events: Event[]) {
     if (!this.schedule || !this.schedule.entries || this.schedule.entries.length === 0) return;
 
     const conditions = this.schedule.entries[0]?.slots[0]?.conditions || {
@@ -93,16 +109,16 @@ export class SchedulerEventsPanel extends LitElement {
     });
 
     const entry: ScheduleEntry = {
-      ...this.schedule.entries[0],
+      ...this.schedule.entries[this.selectedEntry!],
       slots,
     };
 
     this.schedule = {
       ...this.schedule,
-      entries: [entry, ...this.schedule.entries.slice(1)],
+      entries: Object.assign([...this.schedule.entries], { [this.selectedEntry!]: entry }),
     };
-    this._events = schemeToEvents(slots);
-    this.dispatchEvent(new CustomEvent('schedule-changed', { detail: { schedule: this.schedule } }));
+    this._events = events;
+    this.dispatchEvent(new CustomEvent("change", { detail: { schedule: this.schedule } }));
   }
 
   /** Find all entity_ids used in the schedule across all events. */
@@ -113,80 +129,66 @@ export class SchedulerEventsPanel extends LitElement {
         return Array.isArray(ids) ? ids : [ids];
       }
     }
-    const configured = this._selectedEntities.length
-      ? this._selectedEntities
-      : this.config.default_entity
-        ? [this.config.default_entity]
-        : this.config.include?.length === 1
-          ? [this.config.include[0]]
-          : [];
-    return configured.filter(
-      (entityId) => this.hass.states[entityId] && entityIncludedByConfig(entityId, this.config)
-    );
-  }
-
-  private _getPrimaryEntity(): string | undefined {
-    return this._getSelectedEntities()[0];
+    if (this._selectedEntities.length) return this._selectedEntities;
+    if (this.config.default_entity) return [this.config.default_entity];
+    if (this.config.include?.length === 1) return [this.config.include[0]];
+    return [];
   }
 
   render() {
     const selectedEntities = this._getSelectedEntities();
-    const primaryEntity = selectedEntities[0];
+    const includeMultipleEntities = (this.config.include?.length || 0) > 1;
     const isLocked =
-      !!this.config.lock_entity && selectedEntities.length === 1 && primaryEntity === this.config.default_entity;
+      !!this.config.lock_entity && selectedEntities.length === 1 && !includeMultipleEntities;
 
     return html`
       <div class="events-editor">
         <div class="events-header">
           <div class="entity-info">
-            ${
-              isLocked
-                ? html`
-                    <div class="entity-display">
-                      <state-badge
-                        .hass=${this.hass}
-                        .stateObj=${this.hass.states[primaryEntity]}
-                        slot="start"
-                      ></state-badge>
-                      <span>${computeEntityDisplay(primaryEntity, this.hass, this.config.customize)}</span>
-                      ${
-                        isLocked
-                          ? html`<span class="locked-badge"
-                              >${localize('ui.panel.editor.locked_entity', this.hass)}</span
-                            >`
-                          : nothing
-                      }
-                    </div>
-                  `
-                : html`
-                    <scheduler-entity-picker
-                      .hass=${this.hass}
-                      .config=${this.config}
-                      .value=${selectedEntities}
-                      ?multiple=${true}
-                      @value-changed=${this._selectEntities}
-                    >
-                    </scheduler-entity-picker>
-                  `
+            ${isLocked
+              ? html`
+                <div class="entity-display">
+                  <state-badge
+                    .hass=${this.hass}
+                    .stateObj=${this.hass.states[selectedEntities[0]]}
+                    slot="start"
+                  ></state-badge>
+                  <span>${computeEntityDisplay(selectedEntities[0], this.hass, this.config.customize)}</span>
+                  <span class="locked-badge">${hassLocalize("ui.panel.lovelace.editor.card.conditional.locked", this.hass) || "🔒"}</span>
+                </div>
+              `
+              : html`
+                <scheduler-entity-picker
+                  .hass=${this.hass}
+                  .config=${this.config}
+                  .value=${selectedEntities}
+                  ?multiple=${true}
+                  @value-changed=${this._selectEntities}
+                >
+                </scheduler-entity-picker>
+              `
             }
           </div>
         </div>
 
         <div class="events-list">
-          ${
-            this._events.length === 0
-              ? html` <div class="no-events">${localize('ui.panel.editor.add_action', this.hass)}</div> `
-              : this._events.map((ev, idx) => this._renderEventRow(ev, idx))
+          ${this._events.length === 0
+            ? html`
+              <div class="no-events">
+                ${localize("ui.panel.editor.add_action", this.hass)}
+              </div>
+            `
+            : this._events.map((ev, idx) => this._renderEventRow(ev, idx))
           }
         </div>
 
         <div class="add-event">
-          <ha-button appearance="plain" @click=${(e: Event) => this._showActionDialog(e)} ?disabled=${!primaryEntity}>
+          <ha-button appearance="plain" @click=${this._addEvent}>
             <ha-icon slot="start" icon="mdi:plus"></ha-icon>
-            ${localize('ui.panel.editor.add_action', this.hass)}
+            ${localize("ui.panel.editor.add_action", this.hass)}
           </ha-button>
           <ha-button appearance="plain" @click=${this._showTimeline}>
-            ${localize('ui.panel.editor.toggle_scheme_mode', this.hass)}
+            ${localize("ui.panel.editor.toggle_scheme_mode", this.hass)}
           </ha-button>
         </div>
       </div>
@@ -194,12 +196,15 @@ export class SchedulerEventsPanel extends LitElement {
   }
 
   private _showTimeline() {
-    this.dispatchEvent(new CustomEvent('setViewMode', { detail: EditorMode.Scheme }));
+    this.dispatchEvent(new CustomEvent("setViewMode", { detail: EditorMode.Scheme }));
   }
 
-  private _renderEventRow(eventItem: ScheduleEvent, idx: number) {
+  private _renderEventRow(eventItem: Event, idx: number) {
     const action = eventItem.action;
-    const config = actionConfig(action, this.config.customize, this.hass);
+    const config = actionConfig(action, this.config.customize);
+    const domain = config?.target?.domain || computeDomain(action.service);
+
+    const hasEntity = isDefined(config?.target?.entity_id);
 
     const fields = Object.keys(config?.fields || {}).filter((e) =>
       isSupportedSelector(action, e, this.hass!, this.config.customize)
@@ -215,7 +220,6 @@ export class SchedulerEventsPanel extends LitElement {
               @value-changed=${(e: CustomEvent) => this._updateEventTime(idx, e.detail.value)}
               ?useAmPm=${useAmPm(this.hass.locale)}
               .stepSize=${this.config.time_step || DEFAULT_TIME_STEP}
-              large
             >
             </scheduler-time-picker>
           </div>
@@ -224,7 +228,7 @@ export class SchedulerEventsPanel extends LitElement {
             <ha-icon-button
               .path=${mdiDelete}
               @click=${() => this._removeEvent(idx)}
-              .label=${hassLocalize('ui.common.delete', this.hass)}
+              .label=${hassLocalize("ui.common.delete", this.hass)}
             >
             </ha-icon-button>
           </div>
@@ -237,43 +241,43 @@ export class SchedulerEventsPanel extends LitElement {
           </ha-button>
         </div>
 
-        ${
-          fields.length > 0
-            ? html`
-                <scheduler-collapsible-section @open-close=${this._toggleActionParameters}>
-                  <div slot="header">
-                    <ha-icon slot="icon" icon="mdi:tune"></ha-icon>
-                    <span>${localize('ui.panel.editor.action_parameters', this.hass)}</span>
-                  </div>
-                  <div slot="content">
-                    ${fields.map(
-                      (field) => html`
-                        <scheduler-settings-row>
-                          <span slot="heading">
-                            ${formatFieldDisplay(action, field, this.hass, this.config.customize)}
-                          </span>
-                          <scheduler-combo-selector
-                            .hass=${this.hass}
-                            .config=${selectorConfig(
-                              action.service,
-                              action.target?.entity_id,
-                              field,
-                              this.hass!,
-                              this.config.customize
-                            )}
-                            .value=${
-                              Object.keys(action.service_data).includes(field) ? action.service_data[field] : undefined
-                            }
-                            @value-changed=${(e: CustomEvent) => this._updateEventField(idx, field, e.detail.value)}
-                          >
-                          </scheduler-combo-selector>
-                        </scheduler-settings-row>
-                      `
-                    )}
-                  </div>
-                </scheduler-collapsible-section>
-              `
-            : nothing
+        ${fields.length > 0
+          ? html`
+            <scheduler-collapsible-section @open-close=${this._toggleActionParameters}>
+              <div slot="header">
+                <ha-icon slot="icon" icon="mdi:tune"></ha-icon>
+                <span>${localize("ui.panel.editor.action_parameters", this.hass)}</span>
+              </div>
+              <div slot="content">
+                ${fields.map(
+                  (field) => html`
+                    <scheduler-settings-row>
+                      <span slot="heading">
+                        ${formatFieldDisplay(action, field, this.hass, this.config.customize)}
+                      </span>
+                      <scheduler-combo-selector
+                        .hass=${this.hass}
+                        .config=${selectorConfig(
+                          action.service,
+                          action.target?.entity_id,
+                          field,
+                          this.hass!,
+                          this.config.customize
+                        )}
+                        .value=${Object.keys(action.service_data).includes(field)
+                          ? action.service_data[field]
+                          : undefined}
+                        @value-changed=${(e: CustomEvent) =>
+                          this._updateEventField(idx, field, e.detail.value)}
+                      >
+                      </scheduler-combo-selector>
+                    </scheduler-settings-row>
+                  `
+                )}
+              </div>
+            </scheduler-collapsible-section>
+          `
+          : nothing
         }
       </div>
     `;
@@ -281,33 +285,34 @@ export class SchedulerEventsPanel extends LitElement {
 
   private _toggleActionParameters(event: CustomEvent): void {
     const section = event.currentTarget;
-    if (section instanceof HTMLElement) section.toggleAttribute('expanded');
+    if (section instanceof HTMLElement) section.toggleAttribute("expanded");
   }
 
   private _selectEntities(ev: CustomEvent) {
     const entityIds = (ev.detail.value as string[] | undefined) || [];
     this._selectedEntities = entityIds;
 
+    // Update all events to use this entity
     const updatedEvents = this._events.map((ev) => ({
       ...ev,
       action: {
         ...ev.action,
-        target: entityIds.length
-          ? { entity_id: entityIds.length === 1 ? entityIds[0] : entityIds }
-          : undefined,
+        target: entityIds.length ? { entity_id: entityIds.length === 1 ? entityIds[0] : entityIds } : undefined,
       },
     }));
+    this._events = updatedEvents;
     this._applyEvents(updatedEvents);
   }
 
   private _updateEventTime(idx: number, newTime: Time) {
-    const timeStr = timeToString({ ...newTime });
+    const timeStr = `${String(newTime.hours).padStart(2, "0")}:${String(newTime.minutes).padStart(2, "0")}:00`;
     const updatedEvents = [...this._events];
     updatedEvents[idx] = { ...updatedEvents[idx], time: timeStr };
 
     // Sort events chronologically
     updatedEvents.sort((a, b) => compareTime(a.time, b.time));
 
+    this._events = updatedEvents;
     this._applyEvents(updatedEvents);
   }
 
@@ -321,57 +326,102 @@ export class SchedulerEventsPanel extends LitElement {
       action.service_data = rest;
     }
     updatedEvents[idx] = { ...updatedEvents[idx], action };
+    this._events = updatedEvents;
     this._applyEvents(updatedEvents);
   }
 
-  private _addEvent(action: Action) {
-    const usedTimes = new Set(this._events.map(({ time }) => time));
-    const step = this.config.time_step || DEFAULT_TIME_STEP;
-    for (let minutes = 0; minutes < 24 * 60; minutes += step) {
-      const hour = Math.floor(minutes / 60);
-      const minute = minutes % 60;
-      const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
-      if (usedTimes.has(time)) continue;
-      this._applyEvents([...this._events, { time, action }]);
-      return;
+  private _addEvent() {
+    // Clone the last event's action or create a default one
+    let action: Action;
+    if (this._events.length > 0) {
+      const lastEvent = this._events[this._events.length - 1];
+      const service = lastEvent.action.service.endsWith(".turn_on")
+        ? lastEvent.action.service.replace(/\.turn_on$/, ".turn_off")
+        : lastEvent.action.service.endsWith(".turn_off")
+          ? lastEvent.action.service.replace(/\.turn_off$/, ".turn_on")
+          : lastEvent.action.service;
+      action = {
+        ...lastEvent.action,
+        service,
+        service_data: { ...lastEvent.action.service_data },
+      };
+    } else {
+      let defaultService = this.config.default_action || "switch.turn_on";
+      const selectedEntities = this._getSelectedEntities();
+      const primaryEntity = selectedEntities[0];
+      if (primaryEntity && !defaultService.includes(".")) {
+        defaultService = `${primaryEntity.split(".")[0]}.${defaultService}`;
+      }
+      action = {
+        service: defaultService,
+        service_data: {},
+      };
+      if (selectedEntities.length) {
+        action.target = {
+          entity_id: selectedEntities.length === 1 ? selectedEntities[0] : selectedEntities,
+        };
+      }
     }
+
+    // Choose the next available time so a second event is never collapsed by
+    // the duplicate-time normalization in eventsToScheme.
+    const now = new Date();
+    const usedTimes = new Set(this._events.map((event) => event.time));
+    const step = this.config.time_step || DEFAULT_TIME_STEP;
+    let minutes = ((now.getHours() + 1) % 24) * 60;
+    let time = "";
+    for (let i = 0; i < Math.ceil((24 * 60) / step); i++) {
+      const hours = Math.floor(minutes / 60);
+      const minute = minutes % 60;
+      time = `${String(hours).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`;
+      if (!usedTimes.has(time)) break;
+      minutes = (minutes + step) % (24 * 60);
+    }
+
+    const updatedEvents = [...this._events, { time, action }];
+    updatedEvents.sort((a, b) => compareTime(a.time, b.time));
+    this._events = updatedEvents;
+    this._applyEvents(updatedEvents);
   }
 
   private _removeEvent(idx: number) {
     const updatedEvents = this._events.filter((_, i) => i !== idx);
+    this._events = updatedEvents;
     this._applyEvents(updatedEvents);
   }
 
-  private _showActionDialog(clickEv: Event, idx?: number) {
-    const selectedEntities = this._getSelectedEntities();
-    const primaryEntity = selectedEntities[0];
-    if (!primaryEntity) return;
-    const domains = [...new Set(selectedEntities.map((entity) => computeDomain(entity)))];
-    const params: DialogSelectActionParams = {
+  private async _showActionDialog(clickEv: any, idx: number) {
+    const params = {
       cancel: () => {},
-      confirm: (newAction: Action) => {
-        const target = newAction.target
-          ? { entity_id: selectedEntities.length === 1 ? selectedEntities[0] : selectedEntities }
-          : undefined;
-        const action = { ...newAction, target };
-        if (idx === undefined) {
-          this._addEvent(action);
-        } else {
-          const events = [...this._events];
-          events[idx] = { ...events[idx], action };
-          this._applyEvents(events);
-        }
-      },
-      domainFilter: domains,
-      entityFilter: selectedEntities,
+      confirm: (newAction: Action) => this._updateEventAction(idx, newAction),
+      domainFilter: undefined,
+      entityFilter: undefined,
       cardConfig: this.config,
     };
 
-    fireEvent(clickEv.currentTarget as HTMLElement, 'show-dialog', {
-      dialogTag: 'dialog-select-action',
-      dialogImport: () => import('./dialog-select-action'),
+    fireEvent(clickEv.target as HTMLElement, "show-dialog", {
+      dialogTag: "dialog-select-action",
+      dialogImport: () => import("./dialog-select-action"),
       dialogParams: params,
     });
+  }
+
+  private _updateEventAction(idx: number, newAction: Action) {
+    // Preserve entity if already set and not changing
+    const currentEntity = this._events[idx]?.action.target?.entity_id;
+    const action = {
+      ...newAction,
+      target: newAction.target?.entity_id
+        ? newAction.target
+        : currentEntity
+          ? { entity_id: currentEntity }
+          : undefined,
+    };
+
+    const updatedEvents = [...this._events];
+    updatedEvents[idx] = { ...updatedEvents[idx], action };
+    this._events = updatedEvents;
+    this._applyEvents(updatedEvents);
   }
 
   static get styles(): CSSResultGroup {
