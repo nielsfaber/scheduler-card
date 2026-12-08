@@ -1,6 +1,15 @@
 import { isDefined } from '../../lib/is_defined';
 import { HomeAssistant } from '../../lib/types';
-import { Action, Schedule, ScheduleEntry, TConditionLogicType, TRepeatType, TWeekday, Timeslot } from '../../types';
+import {
+  Action,
+  Condition,
+  Schedule,
+  ScheduleEntry,
+  TConditionLogicType,
+  TRepeatType,
+  TWeekday,
+  Timeslot,
+} from '../../types';
 import { LegacyScheduleConfig, LegacyTimeslot, ServiceCall, WeekdayType } from './convert_legacy_schedule';
 
 export const saveSchedule = (hass: HomeAssistant, schedule: Schedule): Promise<boolean> => {
@@ -75,7 +84,7 @@ const parseTimeslot = (input: Timeslot): LegacyTimeslot => {
         ? 'and'
         : 'or'
       : undefined,
-    conditions: input.conditions.items.length ? input.conditions.items : undefined,
+    conditions: input.conditions.items.length ? input.conditions.items.map(stripNullAttribute) : undefined,
     track_conditions: input.conditions.track_changes,
   };
 };
@@ -109,3 +118,11 @@ const parseAction = (input: Action): ServiceCall | ServiceCall[] => {
     return output;
   }
 };
+
+// The component stores state conditions with "attribute": null and returns it unchanged.
+// Its CONDITION_SCHEMA only accepts a string, so sending the null back fails with HTTP 400
+// ("string value is None at 'timeslots[0].conditions[0].attribute'"). Drop the key when it is null.
+const stripNullAttribute = (condition: Condition): Condition =>
+  condition.attribute == null
+    ? <Condition>Object.fromEntries(Object.entries(condition).filter(([key]) => key !== 'attribute'))
+    : condition;
