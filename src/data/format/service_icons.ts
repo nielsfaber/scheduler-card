@@ -54,6 +54,7 @@ export const serviceIcons: Record<string, DomainEntry> = {
         eco: 'mdi:leaf',
         home: 'mdi:home',
         sleep: 'mdi:bed',
+        frost: 'mdi:snowflake'
       },
       fan_mode: {
         diffuse: 'mdi:weather-windy',
