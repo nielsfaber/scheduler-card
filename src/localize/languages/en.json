@@ -43,7 +43,7 @@
       "select_option": "select option[ {option}]"
     },
     "light": {
-      "turn_on": "turn on[ with {brightness} brightness]"
+      "turn_on": "turn on[ with {brightness} brightness][ with effect {effect}]"
     },
     "media_player": {
       "select_source": "select source[ {source}]"

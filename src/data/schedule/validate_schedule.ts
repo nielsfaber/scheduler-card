@@ -44,9 +44,9 @@ const validateAction = (action: Action, hass: HomeAssistant, customize?: CustomC
             (selector as NumberSelector).number && (selector as NumberSelector).number?.optional
               ? true
               : fieldConfig.optional;
-          if (!Object.keys(action.service_data).includes(field) && !isOptional) return false;
-          else if (!isDefined(action.service_data[field]) && !isOptional) return false;
-          return true;
+          // a field that is present must have a value, also when optional (ticked but nothing picked)
+          if (!Object.keys(action.service_data).includes(field)) return !!isOptional;
+          return isDefined(action.service_data[field]);
         })
     )
       return ValidationError.MissingServiceParameter;
