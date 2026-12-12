@@ -1,0 +1,254 @@
+{
+  "services": {
+    "generic": {
+      "turn_on": "تشغيل",
+      "turn_off": "إيقاف",
+      "parameter_to_value": "{parameter} إلى {value}",
+      "action_with_parameter": "{action} مع {parameter}"
+    },
+    "climate": {
+      "set_temperature": "ضبط درجة الحرارة[ إلى {temperature}]",
+      "set_temperature_hvac_mode_heat": "تدفئة[ إلى {temperature}]",
+      "set_temperature_hvac_mode_cool": "تبريد[ إلى {temperature}]",
+      "set_temperature_hvac_mode_heat_cool": "تدفئة/تبريد[ إلى {temperature}]",
+      "set_temperature_hvac_mode_heat_cool_range": "تدفئة/تبريد[ إلى {target_temp_low} - {target_temp_high}]",
+      "set_temperature_hvac_mode_auto": "تلقائي[ إلى {temperature}]",
+      "set_hvac_mode": "ضبط الوضع[ إلى {hvac_mode}]",
+      "set_preset_mode": "ضبط الإعداد المسبق[ إلى {preset_mode}]",
+      "set_fan_mode": "ضبط وضع المروحة[ إلى {fan_mode}]",
+      "set_swing_mode": "ضبط وضع التأرجح[ إلى {swing_mode}]"
+    },
+    "cover": {
+      "close_cover": "إغلاق",
+      "open_cover": "فتح",
+      "set_cover_position": "ضبط الموضع[ إلى {position}]",
+      "set_cover_tilt_position": "ضبط زاوية الميل[ إلى {tilt_position}]"
+    },
+    "fan": {
+      "set_percentage": "ضبط السرعة[ إلى {percentage}]",
+      "set_direction": "ضبط الاتجاه[ إلى {direction}]",
+      "oscillate": "ضبط التأرجح[ إلى {oscillate}]"
+    },
+    "humidifier": {
+      "set_humidity": "ضبط الرطوبة[ إلى {humidity}]",
+      "set_mode": "ضبط الوضع[ إلى {mode}]"
+    },
+    "input_number": {
+      "set_value": "ضبط القيمة[ إلى {value}]"
+    },
+    "input_select": {
+      "select_option": "اختيار الخيار[ {option}]"
+    },
+    "select": {
+      "select_option": "اختيار الخيار[ {option}]"
+    },
+    "light": {
+      "turn_on": "تشغيل[ بسطوع {brightness}]"
+    },
+    "media_player": {
+      "select_source": "اختيار المصدر[ {source}]"
+    },
+    "notify": {
+      "send_message": "إرسال إشعار"
+    },
+    "script": {
+      "execute": "تنفيذ"
+    },
+    "vacuum": {
+      "start_pause": "بدء / إيقاف مؤقت"
+    },
+    "water_heater": {
+      "set_operation_mode": "ضبط الوضع[ إلى {operation_mode}]",
+      "set_away_mode": "ضبط وضع الغياب"
+    }
+  },
+  "ui": {
+    "components": {
+      "date": {
+        "day_types_short": {
+          "daily": "يوميًا",
+          "workdays": "أيام العمل",
+          "weekend": "عطلة نهاية الأسبوع"
+        },
+        "day_types_long": {
+          "daily": "كل يوم",
+          "workdays": "في أيام العمل",
+          "weekend": "في عطلة نهاية الأسبوع"
+        },
+        "days": "أيام",
+        "tomorrow": "غدًا",
+        "repeated_days": "كل {days}",
+        "repeated_days_except": "كل يوم ما عدا {excludedDays}",
+        "days_range": "من {startDay} إلى {endDay}",
+        "next_week_day": "{weekday} القادم"
+      },
+      "time": {
+        "absolute": "الساعة {time}",
+        "interval": "من {startTime} إلى {endTime}",
+        "at_midnight": "عند منتصف الليل",
+        "at_noon": "عند الظهر",
+        "at_sun_event": "عند {sunEvent}"
+      }
+    },
+    "dialog": {
+      "enable_schedule": {
+        "title": "إكمال التعديلات",
+        "description": "الجدول الذي غيّرته معطّل حاليًا، هل تريد تفعيله؟"
+      },
+      "confirm_delete": {
+        "title": "إزالة الكيان؟",
+        "description": "هل أنت متأكد أنك تريد إزالة هذا الكيان؟"
+      },
+      "confirm_migrate": {
+        "title": "تحديث الجدول",
+        "description": "ستُفقد بعض الإعدادات بهذا التغيير. هل تريد المتابعة؟"
+      },
+      "weekday_picker": {
+        "title": "أيام تكرار الجدول",
+        "choose": "اختر..."
+      },
+      "entity_picker": {
+        "title": "اختيار الكيانات",
+        "choose": "اختر...",
+        "no_results": "لم يُعثر على عناصر مطابقة"
+      },
+      "action_picker": {
+        "title": "اختيار الإجراء",
+        "show_all": "إظهار كل الكيانات المدعومة"
+      }
+    },
+    "panel": {
+      "common": {
+        "title": "المجدول",
+        "new_schedule": "جدول جديد",
+        "default_name": "الجدول رقم {id}"
+      },
+      "overview": {
+        "no_entries": "لا توجد عناصر لعرضها",
+        "backend_error": "تعذر الاتصال بمكوّن المجدول. يجب تثبيته كتكامل قبل استخدام هذه البطاقة.",
+        "excluded_items": "{number} {if number is 1} عنصر مستبعد {else} عناصر مستبعدة",
+        "hide_excluded": "إخفاء العناصر المستبعدة",
+        "additional_tasks": "{number} {if number is 1} مهمة إضافية {else} مهام إضافية"
+      },
+      "editor": {
+        "repeated_days": "أيام التكرار",
+        "start_time": "وقت البدء",
+        "stop_time": "وقت الانتهاء",
+        "action": "الإجراء",
+        "add_action": "إضافة إجراء",
+        "select_timeslot": "اختر فترة زمنية",
+        "toggle_single_mode": "إلى الوضع الفردي",
+        "toggle_scheme_mode": "إلى وضع المخطط",
+        "validation_errors": {
+          "overlapping_time": "في الجدول فترات زمنية متداخلة",
+          "missing_target_entity": "إجراء واحد أو أكثر بلا كيان مستهدف",
+          "missing_service_parameter": "إجراء واحد أو أكثر ينقصه إعداد مطلوب",
+          "missing_action": "لا توجد إجراءات في الجدول"
+        }
+      },
+      "options": {
+        "conditions": {
+          "header": "الشروط",
+          "add_condition": "إضافة شرط",
+          "new_condition": "شرط جديد",
+          "types": {
+            "equal_to": "{entity} يساوي {value}",
+            "unequal_to": "{entity} لا يساوي {value}",
+            "above": "{entity} أعلى من {value}",
+            "below": "{entity} أقل من {value}"
+          },
+          "options": {
+            "logic_and": "يجب أن تتحقق كل الشروط",
+            "logic_or": "يكفي أن يتحقق أي شرط",
+            "track_changes": "إعادة التقييم عند تغيّر الشروط"
+          }
+        },
+        "period": {
+          "header": "الفترة",
+          "start_date": "من",
+          "end_date": "إلى"
+        },
+        "repeat_type": "السلوك بعد الاكتمال",
+        "tags": "الوسوم"
+      },
+      "card_editor": {
+        "tabs": {
+          "entities": "الكيانات",
+          "other": "أخرى"
+        },
+        "fields": {
+          "title": {
+            "heading": "عنوان البطاقة",
+            "options": {
+              "standard": "قياسي",
+              "hidden": "مخفي",
+              "custom": "مخصص"
+            },
+            "custom_title": "عنوان مخصص"
+          },
+          "discover_existing": {
+            "heading": "إظهار كل الجداول",
+            "description": "يضبط هذا المعامل 'discover existing'. ستُضاف الجداول التي أُنشئت سابقًا إلى البطاقة تلقائيًا. "
+          },
+          "time_step": {
+            "heading": "الخطوة الزمنية",
+            "description": "الدقة (بالدقائق) عند إنشاء الجداول",
+            "unit_minutes": "دقيقة"
+          },
+          "default_editor": {
+            "heading": "محرر الوقت الافتراضي",
+            "options": {
+              "single": "وضع الجدول الفردي",
+              "scheme": "وضع المخطط الزمني"
+            }
+          },
+          "sort_by": {
+            "heading": "خيارات الترتيب",
+            "description": "ترتيب ظهور الجداول في البطاقة",
+            "options": {
+              "relative_time": "الوقت المتبقي حتى الإجراء التالي",
+              "title": "العنوان المعروض للجدول",
+              "state": "إظهار الجداول النشطة في الأعلى"
+            }
+          },
+          "display_format_primary": {
+            "heading": "المعلومات الأساسية المعروضة",
+            "description": "اختر التسمية المستخدمة للجداول في النظرة العامة",
+            "options": {
+              "default": "اسم الجدول",
+              "entity_action": "ملخص المهمة"
+            }
+          },
+          "display_format_secondary": {
+            "heading": "المعلومات الثانوية المعروضة",
+            "description": "اختر الخصائص الإضافية الظاهرة في النظرة العامة",
+            "options": {
+              "relative_time": "الوقت المتبقي حتى الإجراء التالي",
+              "time": "الوقت المضبوط للإجراء التالي",
+              "days": "أيام التكرار في الأسبوع",
+              "additional_tasks": "عدد المهام الإضافية"
+            }
+          },
+          "show_header_toggle": {
+            "heading": "إظهار مفتاح الترويسة",
+            "description": "إظهار مفتاح أعلى البطاقة لتفعيل كل الكيانات أو تعطيلها"
+          },
+          "show_toggle_switches": {
+            "heading": "إظهار المفاتيح",
+            "description": "إظهار مفتاح لكل جدول على حدة في البطاقة"
+          },
+          "tags": {
+            "heading": "الوسوم",
+            "description": "استخدم الوسوم لتوزيع الجداول على عدة بطاقات"
+          },
+          "entities": {
+            "button_label": "ضبط الكيانات المضمّنة",
+            "heading": "الكيانات المضمّنة",
+            "description": "اختر الكيانات التي تريد التحكم بها باستخدام المجدول. يمكنك النقر على مجموعة لفتحها. لاحظ أن بعض الكيانات (مثل المستشعرات) يمكن استخدامها للشروط فقط، وليس للإجراءات.",
+            "included_number": "{number}/{total} محدد"
+          }
+        }
+      }
+    }
+  }
+}
