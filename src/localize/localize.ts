@@ -1,3 +1,4 @@
+import * as ar from './languages/ar.json';
 import * as bg from './languages/bg.json';
 import * as ca from './languages/ca.json';
 import * as cs from './languages/cs.json';
@@ -29,6 +30,7 @@ import * as zh_Hans from './languages/zh-Hans.json';
 import { HomeAssistant } from '../lib/types';
 
 const languages: any = {
+  ar: ar,
   bg: bg,
   ca: ca,
   cs: cs,
