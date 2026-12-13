@@ -178,6 +178,8 @@ export class DialogSchedulerEditor extends LitElement {
   }
 
   _updateSchedule(ev: CustomEvent) {
+    // Native change events from inner ha-input fields bubble up here without a detail.
+    if (!ev.detail) return;
     const changedProps = Object.keys(ev.detail);
     if (changedProps.includes('schedule')) {
       const schedule = ev.detail.schedule;
