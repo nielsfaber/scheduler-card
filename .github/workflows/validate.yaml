@@ -25,16 +25,18 @@ jobs:
     steps:
       - uses: "actions/checkout@v4"
       - name: Setup Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.8.x'
+          python-version: "3.12"
       - uses: actions/cache@v4
         name: Load pip cache
         with:
           path: ~/.cache/pip
-          key: language-validate-pip-cache
+          key: language-validate-pip-cache-py3.12
       - name: Install dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libicu-dev pkg-config
           python3 -m pip install colorama setuptools
           python3 -m pip install pyicu
       - name: Language validation
