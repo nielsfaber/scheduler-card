@@ -87,6 +87,10 @@ export enum TConditionMatchType {
   Unequal = 'not',
   Below = 'below',
   Above = 'above',
+  BeforeSunrise = 'before_sunrise',
+  AfterSunrise = 'after_sunrise',
+  BeforeSunset = 'before_sunset',
+  AfterSunset = 'after_sunset',
 }
 
 export interface Condition {
