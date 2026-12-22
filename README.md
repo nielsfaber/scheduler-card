@@ -232,7 +232,8 @@ The options panel is called the way it is, because all settings here are *option
 #### Condition editor
 
 The condition editor allows you to define a set of rules which need to pass before the action may be executed.
-Conditions are currently limited to checking the state of (other) HA entities (so not their attributes). States may be numeric, on/off or string type. Date/time format is not supported.
+Conditions can check the state of (other) HA entities (so not their attributes); states may be numeric, on/off or string type.
+In addition, picking the sun entity offers sun-relative conditions (before/after sunrise/sunset by a configurable offset), picking "Time" in the condition picker offers time-of-day conditions ("before" a configurable local time, or "at or after" it), and picking "Date" offers a date-range condition: the current date must be between a configurable start and end month/day, recurring every year (a range such as Dec 1 to Jan 6 spans the new year). Note this yearly recurrence is different from the [period](#period) option below, which bounds the whole schedule between absolute dates.
 
 The editor allows you to make rules in various ways: logic *AND*, *OR*, *NOT* functions, as well as *below* and *above* for numeric states.
 You can combine multiple entities if needed.

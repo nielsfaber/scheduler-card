@@ -23,10 +23,12 @@ export interface ServiceCall {
 }
 
 interface LegacyCondition {
-  entity_id: string;
+  // omitted for time-of-day (before_time / after_time) and date-range
+  // (in_date_range) conditions
+  entity_id?: string;
   match_type: TConditionMatchType;
   value: string | number;
-  attribute: string;
+  attribute?: string;
 }
 
 export interface LegacyTimeslot {

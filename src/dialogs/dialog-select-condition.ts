@@ -9,6 +9,9 @@ import { styleMap } from 'lit/directives/style-map';
 import { CardConfig } from '../types';
 import { hassLocalize } from '../localize/hassLocalize';
 import { isDefined } from '../lib/is_defined';
+import { TIME_CONDITION_DOMAIN } from '../data/time_condition';
+import { DATE_RANGE_CONDITION_DOMAIN } from '../data/date_range_condition';
+import { entityIncludedByConfig } from '../data/actions/entity_included_by_config';
 import '../components/scheduler-list-item';
 
 export type DialogSelectConditionParams = {
@@ -154,6 +157,32 @@ export class DialogSelectCondition extends LitElement {
     let cardConfig = { ...this._params?.cardConfig };
     if (this.showAll) cardConfig = { ...cardConfig, include: undefined, exclude: undefined };
     let domains = computeConditionDomains(this.hass, cardConfig);
+
+    // Time-of-day and date-range conditions have no entity; offer them
+    // as synthetic "Time"/"Date" entries in this picker only (nothing
+    // is stored as an entity). They respect the card include/exclude
+    // config like a domain, so they can be hidden with e.g.
+    // exclude: [date].
+    const syntheticDomains = [
+      {
+        key: TIME_CONDITION_DOMAIN,
+        name: localize('ui.panel.options.conditions.time', this.hass),
+        description: '',
+        icon: 'mdi:clock-outline',
+      },
+      {
+        key: DATE_RANGE_CONDITION_DOMAIN,
+        name: localize('ui.panel.options.conditions.date', this.hass),
+        description: '',
+        icon: 'mdi:calendar-range',
+      },
+    ];
+    domains = [
+      ...domains,
+      ...syntheticDomains.filter(
+        (e) => !domains.some((domain) => domain.key == e.key) && entityIncludedByConfig(e.key, cardConfig)
+      ),
+    ];
 
     domains.sort((a, b) => sortByName(a.name, b.name));
 
