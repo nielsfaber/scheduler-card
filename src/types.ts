@@ -87,13 +87,21 @@ export enum TConditionMatchType {
   Unequal = 'not',
   Below = 'below',
   Above = 'above',
+  BeforeSunrise = 'before_sunrise',
+  AfterSunrise = 'after_sunrise',
+  BeforeSunset = 'before_sunset',
+  AfterSunset = 'after_sunset',
+  BeforeTime = 'before_time',
+  AfterTime = 'after_time',
 }
 
 export interface Condition {
-  entity_id: string;
+  // omitted for time-of-day conditions (before_time / after_time),
+  // which have no entity to compare against
+  entity_id?: string;
   match_type: TConditionMatchType;
   value: string | number;
-  attribute: string;
+  attribute?: string;
 }
 
 export enum DisplayItem {

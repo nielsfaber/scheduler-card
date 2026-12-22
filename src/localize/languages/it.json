@@ -155,13 +155,20 @@
             "equal_to": "{entity} è uguale a {value}",
             "unequal_to": "{entity} è diverso da {value}",
             "above": "{entity} è superiore a {value}",
-            "below": "{entity} è inferiore a {value}"
+            "below": "{entity} è inferiore a {value}",
+            "before_sunrise": "Almeno {value} prima dell’alba",
+            "after_sunrise": "Almeno {value} dopo l’alba",
+            "before_sunset": "Almeno {value} prima del tramonto",
+            "after_sunset": "Almeno {value} dopo il tramonto",
+            "before_time": "Prima delle {value}",
+            "after_time": "Dalle {value} in poi"
           },
           "options": {
             "logic_and": "Tutte le condizioni devono essere vere",
             "logic_or": "Qualsiasi condizione deve essere vera",
             "track_changes": "Rivaluta quando cambiano le condizioni"
-          }
+          },
+          "time": "Orario"
         },
         "period": {
           "header": "Periodo",
