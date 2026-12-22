@@ -161,14 +161,18 @@
             "before_sunset": "At least {value} before sunset",
             "after_sunset": "At least {value} after sunset",
             "before_time": "Before {value}",
-            "after_time": "At or after {value}"
+            "after_time": "At or after {value}",
+            "in_date_range": "Date between {value} (every year)"
           },
           "options": {
             "logic_and": "All conditions must be true",
             "logic_or": "Any condition must be true",
             "track_changes": "Re-evaluate when conditions change"
           },
-          "time": "Time"
+          "time": "Time",
+          "date": "Date",
+          "date_from": "From",
+          "date_to": "To"
         },
         "period": {
           "header": "Period",

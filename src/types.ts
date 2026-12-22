@@ -93,11 +93,12 @@ export enum TConditionMatchType {
   AfterSunset = 'after_sunset',
   BeforeTime = 'before_time',
   AfterTime = 'after_time',
+  InDateRange = 'in_date_range',
 }
 
 export interface Condition {
-  // omitted for time-of-day conditions (before_time / after_time),
-  // which have no entity to compare against
+  // omitted for time-of-day (before_time / after_time) and date-range
+  // (in_date_range) conditions, which have no entity to compare against
   entity_id?: string;
   match_type: TConditionMatchType;
   value: string | number;

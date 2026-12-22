@@ -161,14 +161,18 @@
             "before_sunset": "Almeno {value} prima del tramonto",
             "after_sunset": "Almeno {value} dopo il tramonto",
             "before_time": "Prima delle {value}",
-            "after_time": "Dalle {value} in poi"
+            "after_time": "Dalle {value} in poi",
+            "in_date_range": "Data tra {value} (ogni anno)"
           },
           "options": {
             "logic_and": "Tutte le condizioni devono essere vere",
             "logic_or": "Qualsiasi condizione deve essere vera",
             "track_changes": "Rivaluta quando cambiano le condizioni"
           },
-          "time": "Orario"
+          "time": "Orario",
+          "date": "Data",
+          "date_from": "Dal",
+          "date_to": "Al"
         },
         "period": {
           "header": "Periodo",

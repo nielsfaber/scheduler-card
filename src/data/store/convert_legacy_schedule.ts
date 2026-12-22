@@ -23,7 +23,8 @@ export interface ServiceCall {
 }
 
 interface LegacyCondition {
-  // omitted for time-of-day conditions (before_time / after_time)
+  // omitted for time-of-day (before_time / after_time) and date-range
+  // (in_date_range) conditions
   entity_id?: string;
   match_type: TConditionMatchType;
   value: string | number;
