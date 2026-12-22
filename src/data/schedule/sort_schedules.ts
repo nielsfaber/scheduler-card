@@ -8,8 +8,11 @@ const sortByRelativeTime = (
   scheduleA: Schedule & { entity_id: string },
   scheduleB: Schedule & { entity_id: string }
 ) => {
-  const remainingA = new Date(scheduleA.timestamps[scheduleA.next_entries[0]]).valueOf();
-  const remainingB = new Date(scheduleB.timestamps[scheduleB.next_entries[0]]).valueOf();
+  // a schedule whose timeslots can never run has no next timestamp
+  const tsA = scheduleA.timestamps[scheduleA.next_entries[0]];
+  const tsB = scheduleB.timestamps[scheduleB.next_entries[0]];
+  const remainingA = tsA ? new Date(tsA).valueOf() : Infinity;
+  const remainingB = tsB ? new Date(tsB).valueOf() : Infinity;
   const now = new Date().valueOf();
 
   const reverse = remainingA < now && remainingB < now;

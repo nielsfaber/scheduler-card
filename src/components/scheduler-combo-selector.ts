@@ -241,6 +241,7 @@ export class SchedulerComboSelector extends LitElement {
             .value=${this.value || ''}
             @input=${this._valueChanged}
             .placeholder=""
+            type=${config.type || 'text'}
             ?disabled=${this.disabled}
           ></ha-input>
         </div>

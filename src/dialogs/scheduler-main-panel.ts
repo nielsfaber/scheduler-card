@@ -212,6 +212,19 @@ export class SchedulerMainPanel extends LitElement {
             </div>`
         : ''
       }
+      <div class="editor-header">
+        <div class="weekdays">
+          <span>
+            ${localize('ui.panel.editor.timeslot_days', this.hass)}:
+            ${
+              slot.weekdays?.length
+                ? formatWeekdayDisplay([...slot.weekdays], 'short', this.hass)
+                : localize('ui.panel.editor.timeslot_days_inherit', this.hass)
+            }
+          </span>
+          <ha-icon-button .path=${mdiPencil} @click=${this._showTimeslotWeekdayDialog}></ha-icon-button>
+        </div>
+      </div>
       ${localize('ui.panel.editor.action', this.hass)}: ${this._renderActionConfig()}
     `;
   }
@@ -448,6 +461,30 @@ export class SchedulerMainPanel extends LitElement {
     }).then((res: TWeekday[] | null) => {
       if (!res) return;
       this._updateEntry({ weekdays: res });
+    });
+  }
+
+  async _showTimeslotWeekdayDialog(ev: Event) {
+    const slot = this.schedule.entries[this.selectedEntry!].slots[this.selectedSlot!];
+    await new Promise<TWeekday[] | null>((resolve) => {
+      const params: DialogSelectWeekdayParams = {
+        weekdays: [...(slot.weekdays || [])],
+        // empty = inherit the schedule (repeated) days; a non-empty
+        // list is intersected with them by the component
+        allowInherit: true,
+        title: localize('ui.dialog.weekday_picker.title_timeslot', this.hass),
+        cancel: () => resolve(null),
+        confirm: (out) => resolve(out),
+      };
+
+      fireEvent(ev.target as HTMLElement, 'show-dialog', {
+        dialogTag: 'dialog-select-weekdays',
+        dialogImport: () => import('./dialog-select-weekdays'),
+        dialogParams: params,
+      });
+    }).then((res: TWeekday[] | null) => {
+      if (!res) return;
+      this._updateSlot({ weekdays: res.length ? res : undefined });
     });
   }
 

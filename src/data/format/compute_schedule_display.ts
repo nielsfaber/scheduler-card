@@ -19,8 +19,14 @@ export const computeScheduleDisplay = (
       case DisplayItem.Action:
         const action = schedule.entries[0].slots[schedule.next_entries[0] || 0].actions[0];
         return capitalizeFirstLetter(formatActionDisplay(action, hass, customize));
-      case DisplayItem.Days:
-        return capitalizeFirstLetter(formatWeekdayDisplay(schedule.entries[0].weekdays, 'long', hass));
+      case DisplayItem.Days: {
+        const days = capitalizeFirstLetter(formatWeekdayDisplay([...schedule.entries[0].weekdays], 'long', hass));
+        // a per-timeslot restriction of the next slot is shown in
+        // parentheses: it is intersected with the schedule days, so
+        // neither list alone describes the effective days
+        const slotWeekdays = schedule.entries[0].slots[schedule.next_entries[0] || 0]?.weekdays;
+        return slotWeekdays?.length ? `${days} (${formatWeekdayDisplay([...slotWeekdays], 'long', hass)})` : days;
+      }
       case DisplayItem.Name:
         return capitalizeFirstLetter(schedule.name || '');
       case DisplayItem.AdditionalTasks:

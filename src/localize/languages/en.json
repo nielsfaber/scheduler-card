@@ -105,6 +105,8 @@
       },
       "weekday_picker": {
         "title": "Repeated days for schedule",
+        "title_timeslot": "Repeated days for timeslot",
+        "inherit": "Same as schedule",
         "choose": "Choose..."
       },
       "entity_picker": {
@@ -132,6 +134,8 @@
       },
       "editor": {
         "repeated_days": "Repeated days",
+        "timeslot_days": "Timeslot days",
+        "timeslot_days_inherit": "Same as schedule",
         "start_time": "Start time",
         "stop_time": "End time",
         "action": "Action",
@@ -155,13 +159,24 @@
             "equal_to": "{entity} is equal to {value}",
             "unequal_to": "{entity} is unequal to {value}",
             "above": "{entity} is above {value}",
-            "below": "{entity} is below {value}"
+            "below": "{entity} is below {value}",
+            "before_sunrise": "At least {value} before sunrise",
+            "after_sunrise": "At least {value} after sunrise",
+            "before_sunset": "At least {value} before sunset",
+            "after_sunset": "At least {value} after sunset",
+            "before_time": "Before {value}",
+            "after_time": "At or after {value}",
+            "in_date_range": "Date between {value} (every year)"
           },
           "options": {
             "logic_and": "All conditions must be true",
             "logic_or": "Any condition must be true",
             "track_changes": "Re-evaluate when conditions change"
-          }
+          },
+          "time": "Time",
+          "date": "Date",
+          "date_from": "From",
+          "date_to": "To"
         },
         "period": {
           "header": "Period",
