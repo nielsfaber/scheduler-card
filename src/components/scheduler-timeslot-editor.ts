@@ -14,6 +14,7 @@ import { computeTimeOffset } from '../data/time/compute_time_offset';
 import { useAmPm } from '../lib/use_am_pm';
 import { addTimeOffset } from '../data/time/add_time_offset';
 import { DEFAULT_TIME_STEP } from '../const';
+import { formatWeekdayDisplay } from '../data/days';
 
 const SEC_PER_DAY = 24 * 3600;
 
@@ -119,6 +120,7 @@ export class SchedulerTimeslotEditor extends LitElement {
           style="${styleMap({ width: `${slotWidths[i]}px` })}"
           @click=${this._toggleSelectTimeslot}
           idx="${i}"
+          title=${slot.weekdays?.length ? formatWeekdayDisplay([...slot.weekdays], 'long', this.hass) : ''}
         >
           ${
             slot.stop || 1 == 1 ? '' : html` <div class="marker" @click=${this._toggleSelectTimeslot} idx="${i}"></div>`

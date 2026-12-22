@@ -105,6 +105,8 @@
       },
       "weekday_picker": {
         "title": "Giorni ripetuti per la pianificazione",
+        "title_timeslot": "Giorni ripetuti per la fascia oraria",
+        "inherit": "Come la pianificazione",
         "choose": "Scegli..."
       },
       "entity_picker": {
@@ -132,6 +134,8 @@
       },
       "editor": {
         "repeated_days": "Giorni ripetuti",
+        "timeslot_days": "Giorni della fascia oraria",
+        "timeslot_days_inherit": "Come la pianificazione",
         "start_time": "Ora di inizio",
         "stop_time": "Ora di fine",
         "action": "Azione",

@@ -34,6 +34,7 @@ interface LegacyCondition {
 export interface LegacyTimeslot {
   start: string;
   stop?: string;
+  weekdays?: WeekdayType[];
   conditions?: LegacyCondition[];
   condition_type?: 'or' | 'and';
   track_conditions?: boolean;
@@ -48,7 +49,7 @@ export interface LegacySchedule {
   timeslots: LegacyTimeslot[];
   enabled: boolean;
   entity_id: string;
-  timestamps: string[];
+  timestamps: (string | null)[];
   next_entries: number[];
   repeat_type: TRepeatType;
   name?: string;
@@ -82,6 +83,8 @@ const parseTimeslot = (input: LegacyTimeslot): Timeslot => {
   return <Timeslot>{
     start: input.start,
     stop: input.stop,
+    // absent/empty means the timeslot inherits the schedule weekdays
+    weekdays: input.weekdays?.length ? input.weekdays.map(parseWeekdays) : undefined,
     actions: computeUniqueActions(input.actions.map(parseAction)),
     conditions: <ConditionConfig>{
       type: input.condition_type == 'and' ? TConditionLogicType.And : TConditionLogicType.Or,

@@ -32,6 +32,10 @@ export interface ConditionConfig {
 export interface Timeslot {
   start: string;
   stop?: string;
+  // optional per-timeslot weekdays; absent/empty inherits the schedule
+  // weekdays, otherwise the timeslot only runs on the intersection of
+  // both lists (it never adds days the schedule does not run on)
+  weekdays?: TWeekday[];
   actions: Action[];
   conditions: ConditionConfig;
 }
@@ -41,7 +45,9 @@ export interface Schedule {
   entity_id?: string;
   schedule_id?: string;
   next_entries: number[] | [];
-  timestamps: string[];
+  // index-aligned with the timeslots; null for a timeslot that can
+  // never run (e.g. its weekdays do not intersect the schedule days)
+  timestamps: (string | null)[];
   start_date?: string;
   end_date?: string;
   repeat_type: TRepeatType;
