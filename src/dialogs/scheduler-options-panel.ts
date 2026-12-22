@@ -52,6 +52,15 @@ import {
   normalizeDateRangeValue,
   parseDateRangeValue,
 } from '../data/date_range_condition';
+import {
+  NumericRangeParts,
+  composeNumericRangeValue,
+  formatNumericRangeDisplay,
+  isNumericRangeMatchType,
+  isValidNumericRangeValue,
+  normalizeNumericRangeValue,
+  parseNumericRangeValue,
+} from '../data/numeric_range_condition';
 
 import '../components/scheduler-collapsible-section';
 import './dialog-select-condition';
@@ -73,6 +82,11 @@ export class SchedulerOptionsPanel extends LitElement {
   // is still incomplete (conditionValue only holds the composed
   // "MM-DD..MM-DD" value once all four parts are chosen)
   @state() dateRangeParts: DateRangeParts = {};
+  // min/max parts of the numeric-range condition being edited, while
+  // it is still incomplete or inverted (conditionValue only holds
+  // the composed "min..max" value once both bounds are chosen and
+  // min does not exceed max)
+  @state() numericRangeParts: NumericRangeParts = {};
   @state() conditionValid: boolean = true;
 
   @state()
@@ -332,7 +346,12 @@ export class SchedulerOptionsPanel extends LitElement {
             : domain == 'sun'
               ? [TConditionMatchType.Equal, TConditionMatchType.Unequal, ...SUN_MATCH_TYPES]
               : selector && selector.hasOwnProperty('number')
-                ? [TConditionMatchType.Above, TConditionMatchType.Below]
+                ? [
+                    TConditionMatchType.Above,
+                    TConditionMatchType.Below,
+                    TConditionMatchType.Between,
+                    TConditionMatchType.NotBetween,
+                  ]
                 : [TConditionMatchType.Equal, TConditionMatchType.Unequal];
 
       const matchTypeIcons = {
@@ -340,6 +359,8 @@ export class SchedulerOptionsPanel extends LitElement {
         [TConditionMatchType.Unequal]: 'mdi:not-equal-variant',
         [TConditionMatchType.Above]: 'mdi:greater-than',
         [TConditionMatchType.Below]: 'mdi:less-than',
+        [TConditionMatchType.Between]: 'mdi:arrow-collapse-horizontal',
+        [TConditionMatchType.NotBetween]: 'mdi:arrow-expand-horizontal',
         [TConditionMatchType.BeforeSunrise]: 'mdi:weather-sunset-up',
         [TConditionMatchType.AfterSunrise]: 'mdi:weather-sunset-up',
         [TConditionMatchType.BeforeSunset]: 'mdi:weather-sunset-down',
@@ -354,6 +375,8 @@ export class SchedulerOptionsPanel extends LitElement {
         [TConditionMatchType.Unequal]: 'ui.panel.options.conditions.types.unequal_to',
         [TConditionMatchType.Above]: 'ui.panel.options.conditions.types.above',
         [TConditionMatchType.Below]: 'ui.panel.options.conditions.types.below',
+        [TConditionMatchType.Between]: 'ui.panel.options.conditions.types.between',
+        [TConditionMatchType.NotBetween]: 'ui.panel.options.conditions.types.not_between',
         [TConditionMatchType.BeforeSunrise]: 'ui.panel.options.conditions.types.before_sunrise',
         [TConditionMatchType.AfterSunrise]: 'ui.panel.options.conditions.types.after_sunrise',
         [TConditionMatchType.BeforeSunset]: 'ui.panel.options.conditions.types.before_sunset',
@@ -364,6 +387,18 @@ export class SchedulerOptionsPanel extends LitElement {
       };
 
       if (this.conditionIdx === i && !this.selectedMatchType) this.selectedMatchType = matchTypes[0];
+
+      const displayValue = isDateRangeMatchType(condition.match_type)
+        ? formatDateRangeDisplay(condition.value, this.hass.locale?.language)
+        : isNumericRangeMatchType(condition.match_type)
+          ? formatNumericRangeDisplay(condition.value, (bound) =>
+              String(formatSelectorDisplay(bound, selector, this.hass) ?? bound)
+            )
+          : (formatSelectorDisplay(
+              isSunMatchType(condition.match_type) ? sunOffsetToMinutes(condition.value) : condition.value,
+              selector,
+              this.hass
+            ) ?? '');
 
       return html`
         <scheduler-collapsible-section idx="${i}">
@@ -378,7 +413,7 @@ export class SchedulerOptionsPanel extends LitElement {
                       slot="icon"
                       icon="${isTimeMatchType(condition.match_type) ? 'mdi:clock-outline' : isDateRangeMatchType(condition.match_type) ? 'mdi:calendar-range' : computeEntityIcon(condition.entity_id!, this.config.customize, this.hass)}"
                     ></ha-icon>
-                    ${capitalizeFirstLetter(localize(matchTypeValue[condition.match_type!], this.hass, ['{entity}', '{value}'], [condition.entity_id ? computeEntityDisplay(condition.entity_id, this.hass, this.config.customize) || '' : '', isDateRangeMatchType(condition.match_type) ? formatDateRangeDisplay(condition.value, this.hass.locale?.language) : (formatSelectorDisplay(isSunMatchType(condition.match_type) ? sunOffsetToMinutes(condition.value) : condition.value, selector, this.hass) ?? '')]))}
+                    ${capitalizeFirstLetter(localize(matchTypeValue[condition.match_type!], this.hass, ['{entity}', '{value}'], [condition.entity_id ? computeEntityDisplay(condition.entity_id, this.hass, this.config.customize) || '' : '', displayValue]))}
                   `
                 : localize('ui.panel.options.conditions.add_condition', this.hass)
             }
@@ -455,15 +490,20 @@ export class SchedulerOptionsPanel extends LitElement {
                   ? this._renderDateRangeEditor(
                       this.conditionIdx == i ? this.dateRangeParts : parseDateRangeValue(condition.value) || {}
                     )
-                  : html`
-                      <scheduler-combo-selector
-                        .hass=${this.hass}
-                        .config=${selector}
-                        .value=${this.conditionIdx == i ? this.conditionValue : isSunMatchType(condition.match_type) ? sunOffsetToMinutes(condition.value) : condition.value}
-                        @value-changed=${this._conditionValueChanged}
-                      >
-                      </scheduler-combo-selector>
-                    `
+                  : isNumericRangeMatchType(activeMatchType)
+                    ? this._renderNumericRangeEditor(
+                        this.conditionIdx == i ? this.numericRangeParts : parseNumericRangeValue(condition.value) || {},
+                        selector
+                      )
+                    : html`
+                        <scheduler-combo-selector
+                          .hass=${this.hass}
+                          .config=${selector}
+                          .value=${this.conditionIdx == i ? this.conditionValue : isSunMatchType(condition.match_type) ? sunOffsetToMinutes(condition.value) : condition.value}
+                          @value-changed=${this._conditionValueChanged}
+                        >
+                        </scheduler-combo-selector>
+                      `
               }
             </scheduler-settings-row>
           </div>
@@ -516,6 +556,45 @@ export class SchedulerOptionsPanel extends LitElement {
     this._validateCondition();
   }
 
+  _renderNumericRangeEditor(parts: NumericRangeParts, selector: any) {
+    // box inputs for both bounds, even when the entity selector is a
+    // slider: a slider would visually default to its minimum, which
+    // would look like a pre-filled bound the user never chose. The
+    // entity selector min/max/step/unit still apply to each bound.
+    const boundSelector =
+      selector && selector.hasOwnProperty('number') ? { number: { ...selector.number, mode: 'box' } } : selector;
+    const renderRow = (labelKey: string, part: 'min' | 'max') => html`
+      <div class="numeric-range-row">
+        <span class="numeric-range-label">${localize(labelKey, this.hass)}</span>
+        <scheduler-combo-selector
+          class="numeric-range-bound"
+          .hass=${this.hass}
+          .config=${boundSelector}
+          .value=${parts[part]}
+          @value-changed=${(ev: CustomEvent) => this._numericRangePartChanged(part, ev)}
+        >
+        </scheduler-combo-selector>
+      </div>
+    `;
+    return html`
+      <div class="numeric-range">
+        ${renderRow('ui.panel.options.conditions.numeric_min', 'min')}
+        ${renderRow('ui.panel.options.conditions.numeric_max', 'max')}
+      </div>
+    `;
+  }
+
+  _numericRangePartChanged(part: keyof NumericRangeParts, ev: CustomEvent) {
+    const raw = ev.detail.value;
+    const value = raw === undefined || raw === null || raw === '' || isNaN(Number(raw)) ? undefined : Number(raw);
+    const parts: NumericRangeParts = { ...this.numericRangeParts, [part]: value };
+    this.numericRangeParts = parts;
+    // undefined while a bound is missing or min exceeds max: the
+    // condition stays invalid instead of swapping the bounds
+    this.conditionValue = composeNumericRangeValue(parts);
+    this._validateCondition();
+  }
+
   _updateActiveCondition(ev: CustomEvent) {
     const idx = ev.detail.item;
     if (idx < 0) {
@@ -540,6 +619,8 @@ export class SchedulerOptionsPanel extends LitElement {
       : undefined;
     this.dateRangeParts =
       condition && isDateRangeMatchType(condition.match_type) ? parseDateRangeValue(condition.value) || {} : {};
+    this.numericRangeParts =
+      condition && isNumericRangeMatchType(condition.match_type) ? parseNumericRangeValue(condition.value) || {} : {};
   }
 
   _conditionItemOptionsClick(ev: CustomEvent, idx: number) {
@@ -554,6 +635,7 @@ export class SchedulerOptionsPanel extends LitElement {
           this.selectedMatchType = undefined;
           this.conditionValue = undefined;
           this.dateRangeParts = {};
+          this.numericRangeParts = {};
           this.conditionValid = false;
         });
         break;
@@ -571,7 +653,32 @@ export class SchedulerOptionsPanel extends LitElement {
 
   _selectMatchType(ev: CustomEvent) {
     const value: TConditionMatchType = ev.detail.item.value;
-    if (isDateRangeMatchType(value) != isDateRangeMatchType(this.selectedMatchType)) {
+    if (isNumericRangeMatchType(value) != isNumericRangeMatchType(this.selectedMatchType)) {
+      // Numeric-range conditions take a user-chosen "min..max" range;
+      // above/below take a single number. Seed one bound from the
+      // single value (above -> min, below -> max) and back, instead
+      // of discarding what the user already entered. Between and
+      // not_between share the same range, so switching between them
+      // keeps it as is.
+      if (isNumericRangeMatchType(value)) {
+        const single =
+          this.conditionValue !== undefined && !isNaN(Number(this.conditionValue))
+            ? Number(this.conditionValue)
+            : undefined;
+        this.numericRangeParts =
+          single === undefined
+            ? {}
+            : this.selectedMatchType == TConditionMatchType.Below
+              ? { max: single }
+              : { min: single };
+        this.conditionValue = composeNumericRangeValue(this.numericRangeParts);
+      } else {
+        const parts = parseNumericRangeValue(this.conditionValue) || this.numericRangeParts;
+        this.conditionValue =
+          value == TConditionMatchType.Below ? parts.max : value == TConditionMatchType.Above ? parts.min : undefined;
+        this.numericRangeParts = {};
+      }
+    } else if (isDateRangeMatchType(value) != isDateRangeMatchType(this.selectedMatchType)) {
       // Date-range conditions take a user-chosen recurring month/day range.
       this.dateRangeParts = isDateRangeMatchType(value) ? parseDateRangeValue(this.conditionValue) || {} : {};
       this.conditionValue = isDateRangeMatchType(value)
@@ -625,10 +732,21 @@ export class SchedulerOptionsPanel extends LitElement {
         computeDomain(this.selectedEntity) == 'sun'
           ? [TConditionMatchType.Equal, TConditionMatchType.Unequal, ...SUN_MATCH_TYPES]
           : selector && selector.hasOwnProperty('number')
-            ? [TConditionMatchType.Above, TConditionMatchType.Below]
+            ? [
+                TConditionMatchType.Above,
+                TConditionMatchType.Below,
+                TConditionMatchType.Between,
+                TConditionMatchType.NotBetween,
+              ]
             : [TConditionMatchType.Equal, TConditionMatchType.Unequal];
-      if (!this.selectedMatchType || !matchTypes.includes(this.selectedMatchType))
+      if (!this.selectedMatchType || !matchTypes.includes(this.selectedMatchType)) {
+        if (isNumericRangeMatchType(this.selectedMatchType)) {
+          // the "min..max" value means nothing for the new entity type
+          this.conditionValue = undefined;
+          this.numericRangeParts = {};
+        }
         this.selectedMatchType = matchTypes[0];
+      }
     }
     this._validateCondition();
   }
@@ -659,13 +777,28 @@ export class SchedulerOptionsPanel extends LitElement {
       const selector = isSunMatchType(this.selectedMatchType)
         ? sunOffsetSelector()
         : computeStatesForEntity(this.selectedEntity, this.hass, this.config.customize);
-      if (!validateSelectorValue(this.conditionValue, selector)) return;
-      condition = {
-        entity_id: this.selectedEntity,
-        match_type: this.selectedMatchType,
-        value: this.conditionValue,
-        attribute: 'state',
-      };
+      if (isNumericRangeMatchType(this.selectedMatchType)) {
+        // both bounds are user-chosen; incomplete or inverted
+        // (min > max) ranges stay invalid, bounds are never swapped
+        const value = composeNumericRangeValue(this.numericRangeParts) || this.conditionValue;
+        if (!isValidNumericRangeValue(value)) return;
+        const parts = parseNumericRangeValue(value)!;
+        if (!validateSelectorValue(parts.min, selector) || !validateSelectorValue(parts.max, selector)) return;
+        condition = {
+          entity_id: this.selectedEntity,
+          match_type: this.selectedMatchType,
+          value: normalizeNumericRangeValue(String(value)),
+          attribute: 'state',
+        };
+      } else {
+        if (!validateSelectorValue(this.conditionValue, selector)) return;
+        condition = {
+          entity_id: this.selectedEntity,
+          match_type: this.selectedMatchType,
+          value: this.conditionValue,
+          attribute: 'state',
+        };
+      }
     }
     this.conditionValid = true;
     const conditions: Condition[] = Object.assign(this.schedule.entries[0].slots[0].conditions.items, {
@@ -686,6 +819,7 @@ export class SchedulerOptionsPanel extends LitElement {
       this.selectedMatchType = undefined;
       this.conditionValue = undefined;
       this.dateRangeParts = {};
+      this.numericRangeParts = {};
       this.conditionValid = false;
     });
   }
@@ -859,6 +993,24 @@ export class SchedulerOptionsPanel extends LitElement {
         min-width: 0;
       }
       .date-range-day {
+        flex: 1;
+        min-width: 0;
+      }
+      .numeric-range {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 100%;
+      }
+      .numeric-range-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .numeric-range-label {
+        min-width: 52px;
+      }
+      .numeric-range-bound {
         flex: 1;
         min-width: 0;
       }

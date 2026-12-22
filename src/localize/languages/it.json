@@ -160,6 +160,8 @@
             "unequal_to": "{entity} è diverso da {value}",
             "above": "{entity} è superiore a {value}",
             "below": "{entity} è inferiore a {value}",
+            "between": "{entity} è tra {value}",
+            "not_between": "{entity} non è tra {value}",
             "before_sunrise": "Almeno {value} prima dell’alba",
             "after_sunrise": "Almeno {value} dopo l’alba",
             "before_sunset": "Almeno {value} prima del tramonto",
@@ -176,7 +178,9 @@
           "time": "Orario",
           "date": "Data",
           "date_from": "Dal",
-          "date_to": "Al"
+          "date_to": "Al",
+          "numeric_min": "Minimo",
+          "numeric_max": "Massimo"
         },
         "period": {
           "header": "Periodo",

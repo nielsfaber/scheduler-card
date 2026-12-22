@@ -207,7 +207,7 @@ export class SchedulerComboSelector extends LitElement {
                     .inputMode=${config.step && Number(config.step) % 1 == 0 ? 'numeric' : 'decimal'}
                     .min=${config.min}
                     .max=${config.max}
-                    .value=${value || ''}
+                    .value=${isDefined(value) && !isNaN(Number(value)) ? value : ''}
                     .step=${config.step ?? 1}
                     .disabled=${this.disabled}
                     .required=${true}

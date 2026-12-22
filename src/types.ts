@@ -93,6 +93,8 @@ export enum TConditionMatchType {
   Unequal = 'not',
   Below = 'below',
   Above = 'above',
+  Between = 'between',
+  NotBetween = 'not_between',
   BeforeSunrise = 'before_sunrise',
   AfterSunrise = 'after_sunrise',
   BeforeSunset = 'before_sunset',
