@@ -14,9 +14,15 @@ export type DialogSelectWeekdayParams = {
   weekdays: TWeekday[];
   cancel: () => void;
   confirm: (res: TWeekday[]) => void;
+  // per-timeslot weekdays may be left empty, meaning the timeslot
+  // inherits the schedule weekdays; this adds a "same as schedule"
+  // option (selecting it confirms an empty list)
+  allowInherit?: boolean;
+  title?: string;
 };
 
 const WeekdayTypeCustom = 'Custom';
+const WeekdayTypeInherit = 'Inherit';
 
 @customElement('dialog-select-weekdays')
 export class DialogSelectWeekdays extends LitElement {
@@ -68,7 +74,7 @@ export class DialogSelectWeekdays extends LitElement {
                   ></ha-icon-button>
                 `
           };
-          <div slot="title">${localize('ui.dialog.weekday_picker.title', this.hass)}</div>
+          <div slot="title">${this._params.title || localize('ui.dialog.weekday_picker.title', this.hass)}</div>
         </ha-dialog-header>
         <div class="wrapper">
           <div class="list" role="list">${this._renderWeekdayOptions()}</div>
@@ -83,7 +89,7 @@ export class DialogSelectWeekdays extends LitElement {
             slot="primaryAction"
             @click=${this.confirmClick}
             data-dialog="close"
-            ?disabled=${!this._params.weekdays.length}
+            ?disabled=${!this._params.weekdays.length && !this._params.allowInherit}
           >
             ${hassLocalize('ui.common.ok', this.hass)}
           </ha-button>
@@ -96,6 +102,7 @@ export class DialogSelectWeekdays extends LitElement {
     let listOptions: string[] = [];
     if (!this.weekdayTypeCustomSelected) {
       listOptions = [TWeekday.Daily, TWeekday.Workday, TWeekday.Weekend, WeekdayTypeCustom];
+      if (this._params?.allowInherit) listOptions = [WeekdayTypeInherit, ...listOptions];
     } else {
       listOptions = [
         TWeekday.Sunday,
@@ -113,6 +120,7 @@ export class DialogSelectWeekdays extends LitElement {
     }
 
     const isSelectedOption = (item: string) => {
+      if (item == WeekdayTypeInherit) return !this._params?.weekdays.length;
       if (item == WeekdayTypeCustom)
         return this._params?.weekdays.some((e) => ![TWeekday.Daily, TWeekday.Weekend, TWeekday.Workday].includes(e));
       return this._params?.weekdays.includes(item as TWeekday);
@@ -133,7 +141,9 @@ export class DialogSelectWeekdays extends LitElement {
                   ${capitalizeFirstLetter(localize('ui.dialog.weekday_picker.choose', this.hass))}
                   ${this.selectedWeekdays.length ? html`<span class="badge">${this.selectedWeekdays.length}</span>` : ''}
                 `
-              : capitalizeFirstLetter(computeDayDisplay(key as TWeekday, 'long', this.hass))
+              : key == WeekdayTypeInherit
+                ? capitalizeFirstLetter(localize('ui.dialog.weekday_picker.inherit', this.hass))
+                : capitalizeFirstLetter(computeDayDisplay(key as TWeekday, 'long', this.hass))
           }
           ${key == WeekdayTypeCustom ? html`<ha-icon slot="meta" icon="mdi:chevron-right"></ha-icon>` : ''}
         </scheduler-list-item>
@@ -144,7 +154,11 @@ export class DialogSelectWeekdays extends LitElement {
   _toggleSelectOption(ev: Event) {
     const option = (ev.target as HTMLElement).getAttribute('option') as TWeekday | typeof WeekdayTypeCustom;
     let weekdays = [...this._params!.weekdays];
-    if (option == WeekdayTypeCustom) {
+    if ((option as string) == WeekdayTypeInherit) {
+      // empty list: inherit the schedule weekdays
+      weekdays = [];
+      this.weekdayTypeCustomSelected = false;
+    } else if (option == WeekdayTypeCustom) {
       weekdays = this.selectedWeekdays;
       this.weekdayTypeCustomSelected = true;
     } else if ([TWeekday.Daily, TWeekday.Weekend, TWeekday.Workday].includes(option)) {

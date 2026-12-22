@@ -32,6 +32,10 @@ export interface ConditionConfig {
 export interface Timeslot {
   start: string;
   stop?: string;
+  // optional per-timeslot weekdays; absent/empty inherits the schedule
+  // weekdays, otherwise the timeslot only runs on the intersection of
+  // both lists (it never adds days the schedule does not run on)
+  weekdays?: TWeekday[];
   actions: Action[];
   conditions: ConditionConfig;
 }
@@ -41,7 +45,9 @@ export interface Schedule {
   entity_id?: string;
   schedule_id?: string;
   next_entries: number[] | [];
-  timestamps: string[];
+  // index-aligned with the timeslots; null for a timeslot that can
+  // never run (e.g. its weekdays do not intersect the schedule days)
+  timestamps: (string | null)[];
   start_date?: string;
   end_date?: string;
   repeat_type: TRepeatType;
@@ -87,13 +93,24 @@ export enum TConditionMatchType {
   Unequal = 'not',
   Below = 'below',
   Above = 'above',
+  Between = 'between',
+  NotBetween = 'not_between',
+  BeforeSunrise = 'before_sunrise',
+  AfterSunrise = 'after_sunrise',
+  BeforeSunset = 'before_sunset',
+  AfterSunset = 'after_sunset',
+  BeforeTime = 'before_time',
+  AfterTime = 'after_time',
+  InDateRange = 'in_date_range',
 }
 
 export interface Condition {
-  entity_id: string;
+  // omitted for time-of-day (before_time / after_time) and date-range
+  // (in_date_range) conditions, which have no entity to compare against
+  entity_id?: string;
   match_type: TConditionMatchType;
   value: string | number;
-  attribute: string;
+  attribute?: string;
 }
 
 export enum DisplayItem {

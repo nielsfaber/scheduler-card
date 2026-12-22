@@ -105,6 +105,8 @@
       },
       "weekday_picker": {
         "title": "Giorni ripetuti per la pianificazione",
+        "title_timeslot": "Giorni ripetuti per la fascia oraria",
+        "inherit": "Come la pianificazione",
         "choose": "Scegli..."
       },
       "entity_picker": {
@@ -132,6 +134,8 @@
       },
       "editor": {
         "repeated_days": "Giorni ripetuti",
+        "timeslot_days": "Giorni della fascia oraria",
+        "timeslot_days_inherit": "Come la pianificazione",
         "start_time": "Ora di inizio",
         "stop_time": "Ora di fine",
         "action": "Azione",
@@ -155,13 +159,28 @@
             "equal_to": "{entity} è uguale a {value}",
             "unequal_to": "{entity} è diverso da {value}",
             "above": "{entity} è superiore a {value}",
-            "below": "{entity} è inferiore a {value}"
+            "below": "{entity} è inferiore a {value}",
+            "between": "{entity} è tra {value}",
+            "not_between": "{entity} non è tra {value}",
+            "before_sunrise": "Almeno {value} prima dell’alba",
+            "after_sunrise": "Almeno {value} dopo l’alba",
+            "before_sunset": "Almeno {value} prima del tramonto",
+            "after_sunset": "Almeno {value} dopo il tramonto",
+            "before_time": "Prima delle {value}",
+            "after_time": "Dalle {value} in poi",
+            "in_date_range": "Data tra {value} (ogni anno)"
           },
           "options": {
             "logic_and": "Tutte le condizioni devono essere vere",
             "logic_or": "Qualsiasi condizione deve essere vera",
             "track_changes": "Rivaluta quando cambiano le condizioni"
-          }
+          },
+          "time": "Orario",
+          "date": "Data",
+          "date_from": "Dal",
+          "date_to": "Al",
+          "numeric_min": "Minimo",
+          "numeric_max": "Massimo"
         },
         "period": {
           "header": "Periodo",

@@ -29,6 +29,38 @@ import { asArray } from '../lib/as_array';
 import { hassLocalize } from '../localize/hassLocalize';
 import { formatSelectorDisplay } from '../data/selectors/format_selector_display';
 import { isDefined } from '../lib/is_defined';
+import { SUN_MATCH_TYPES, isSunMatchType, sunOffsetSelector, sunOffsetToMinutes } from '../data/sun_condition';
+import {
+  TIME_CONDITION_DOMAIN,
+  TIME_MATCH_TYPES,
+  isTimeMatchType,
+  isValidTimeValue,
+  normalizeTimeValue,
+  timeSelector,
+} from '../data/time_condition';
+import {
+  DATE_RANGE_CONDITION_DOMAIN,
+  DATE_RANGE_MATCH_TYPES,
+  DateRangeParts,
+  composeDateRangeValue,
+  dayOptions,
+  daysInMonth,
+  formatDateRangeDisplay,
+  isDateRangeMatchType,
+  isValidDateRangeValue,
+  monthOptions,
+  normalizeDateRangeValue,
+  parseDateRangeValue,
+} from '../data/date_range_condition';
+import {
+  NumericRangeParts,
+  composeNumericRangeValue,
+  formatNumericRangeDisplay,
+  isNumericRangeMatchType,
+  isValidNumericRangeValue,
+  normalizeNumericRangeValue,
+  parseNumericRangeValue,
+} from '../data/numeric_range_condition';
 
 import '../components/scheduler-collapsible-section';
 import './dialog-select-condition';
@@ -46,6 +78,15 @@ export class SchedulerOptionsPanel extends LitElement {
   @state() selectedEntity?: string;
   @state() selectedMatchType?: TConditionMatchType;
   @state() conditionValue?: string | number;
+  // month/day parts of the date-range condition being edited, while it
+  // is still incomplete (conditionValue only holds the composed
+  // "MM-DD..MM-DD" value once all four parts are chosen)
+  @state() dateRangeParts: DateRangeParts = {};
+  // min/max parts of the numeric-range condition being edited, while
+  // it is still incomplete or inverted (conditionValue only holds
+  // the composed "min..max" value once both bounds are chosen and
+  // min does not exceed max)
+  @state() numericRangeParts: NumericRangeParts = {};
   @state() conditionValid: boolean = true;
 
   @state()
@@ -282,19 +323,51 @@ export class SchedulerOptionsPanel extends LitElement {
     return conditions.map((condition, i) => {
       const entityId =
         this.conditionIdx == i ? this.selectedEntity || condition.entity_id || '' : condition.entity_id || '';
-      const domain = this.conditionIdx == i ? this.selectedDomain || computeDomain(entityId) : computeDomain(entityId);
-      const selector = computeStatesForEntity(entityId || domain, this.hass, this.config.customize);
+      // time/date-range conditions have no entity; their synthetic
+      // picker domain stands in for the entity domain
+      const conditionDomain = isTimeMatchType(condition.match_type)
+        ? TIME_CONDITION_DOMAIN
+        : isDateRangeMatchType(condition.match_type)
+          ? DATE_RANGE_CONDITION_DOMAIN
+          : computeDomain(entityId);
+      const domain = this.conditionIdx == i ? this.selectedDomain || conditionDomain : conditionDomain;
+      const activeMatchType = this.conditionIdx == i ? this.selectedMatchType : condition.match_type;
+      const selector = isTimeMatchType(activeMatchType)
+        ? timeSelector()
+        : isSunMatchType(activeMatchType)
+          ? sunOffsetSelector()
+          : computeStatesForEntity(entityId || domain, this.hass, this.config.customize);
 
       const matchTypes =
-        selector && selector.hasOwnProperty('number')
-          ? [TConditionMatchType.Above, TConditionMatchType.Below]
-          : [TConditionMatchType.Equal, TConditionMatchType.Unequal];
+        domain == TIME_CONDITION_DOMAIN
+          ? TIME_MATCH_TYPES
+          : domain == DATE_RANGE_CONDITION_DOMAIN
+            ? DATE_RANGE_MATCH_TYPES
+            : domain == 'sun'
+              ? [TConditionMatchType.Equal, TConditionMatchType.Unequal, ...SUN_MATCH_TYPES]
+              : selector && selector.hasOwnProperty('number')
+                ? [
+                    TConditionMatchType.Above,
+                    TConditionMatchType.Below,
+                    TConditionMatchType.Between,
+                    TConditionMatchType.NotBetween,
+                  ]
+                : [TConditionMatchType.Equal, TConditionMatchType.Unequal];
 
       const matchTypeIcons = {
         [TConditionMatchType.Equal]: 'mdi:equal',
         [TConditionMatchType.Unequal]: 'mdi:not-equal-variant',
         [TConditionMatchType.Above]: 'mdi:greater-than',
         [TConditionMatchType.Below]: 'mdi:less-than',
+        [TConditionMatchType.Between]: 'mdi:arrow-collapse-horizontal',
+        [TConditionMatchType.NotBetween]: 'mdi:arrow-expand-horizontal',
+        [TConditionMatchType.BeforeSunrise]: 'mdi:weather-sunset-up',
+        [TConditionMatchType.AfterSunrise]: 'mdi:weather-sunset-up',
+        [TConditionMatchType.BeforeSunset]: 'mdi:weather-sunset-down',
+        [TConditionMatchType.AfterSunset]: 'mdi:weather-sunset-down',
+        [TConditionMatchType.BeforeTime]: 'mdi:clock-outline',
+        [TConditionMatchType.AfterTime]: 'mdi:clock-outline',
+        [TConditionMatchType.InDateRange]: 'mdi:calendar-range',
       };
 
       const matchTypeValue = {
@@ -302,21 +375,45 @@ export class SchedulerOptionsPanel extends LitElement {
         [TConditionMatchType.Unequal]: 'ui.panel.options.conditions.types.unequal_to',
         [TConditionMatchType.Above]: 'ui.panel.options.conditions.types.above',
         [TConditionMatchType.Below]: 'ui.panel.options.conditions.types.below',
+        [TConditionMatchType.Between]: 'ui.panel.options.conditions.types.between',
+        [TConditionMatchType.NotBetween]: 'ui.panel.options.conditions.types.not_between',
+        [TConditionMatchType.BeforeSunrise]: 'ui.panel.options.conditions.types.before_sunrise',
+        [TConditionMatchType.AfterSunrise]: 'ui.panel.options.conditions.types.after_sunrise',
+        [TConditionMatchType.BeforeSunset]: 'ui.panel.options.conditions.types.before_sunset',
+        [TConditionMatchType.AfterSunset]: 'ui.panel.options.conditions.types.after_sunset',
+        [TConditionMatchType.BeforeTime]: 'ui.panel.options.conditions.types.before_time',
+        [TConditionMatchType.AfterTime]: 'ui.panel.options.conditions.types.after_time',
+        [TConditionMatchType.InDateRange]: 'ui.panel.options.conditions.types.in_date_range',
       };
 
       if (this.conditionIdx === i && !this.selectedMatchType) this.selectedMatchType = matchTypes[0];
+
+      const displayValue = isDateRangeMatchType(condition.match_type)
+        ? formatDateRangeDisplay(condition.value, this.hass.locale?.language)
+        : isNumericRangeMatchType(condition.match_type)
+          ? formatNumericRangeDisplay(condition.value, (bound) =>
+              String(formatSelectorDisplay(bound, selector, this.hass) ?? bound)
+            )
+          : (formatSelectorDisplay(
+              isSunMatchType(condition.match_type) ? sunOffsetToMinutes(condition.value) : condition.value,
+              selector,
+              this.hass
+            ) ?? '');
 
       return html`
         <scheduler-collapsible-section idx="${i}">
           <div slot="header">
             ${
-              condition.entity_id && condition.value !== undefined
+              (condition.entity_id ||
+                isTimeMatchType(condition.match_type) ||
+                isDateRangeMatchType(condition.match_type)) &&
+              condition.value !== undefined
                 ? html`
                     <ha-icon
                       slot="icon"
-                      icon="${computeEntityIcon(condition.entity_id, this.config.customize, this.hass)}"
+                      icon="${isTimeMatchType(condition.match_type) ? 'mdi:clock-outline' : isDateRangeMatchType(condition.match_type) ? 'mdi:calendar-range' : computeEntityIcon(condition.entity_id!, this.config.customize, this.hass)}"
                     ></ha-icon>
-                    ${capitalizeFirstLetter(localize(matchTypeValue[condition.match_type!], this.hass, ['{entity}', '{value}'], [computeEntityDisplay(condition.entity_id, this.hass, this.config.customize) || '', formatSelectorDisplay(condition.value, selector, this.hass) ?? '']))}
+                    ${capitalizeFirstLetter(localize(matchTypeValue[condition.match_type!], this.hass, ['{entity}', '{value}'], [condition.entity_id ? computeEntityDisplay(condition.entity_id, this.hass, this.config.customize) || '' : '', displayValue]))}
                   `
                 : localize('ui.panel.options.conditions.add_condition', this.hass)
             }
@@ -344,18 +441,26 @@ export class SchedulerOptionsPanel extends LitElement {
           </ha-dropdown>
 
           <div slot="content">
-            <scheduler-settings-row>
-              <span slot="heading"> ${hassLocalize('ui.components.selectors.selector.types.entity', this.hass)} </span>
-              <scheduler-entity-picker
-                .hass=${this.hass}
-                .config=${this.config}
-                .domain=${domain}
-                @value-changed=${this._selectEntity}
-                .value=${this.conditionIdx == i ? asArray(this.selectedEntity) : asArray(condition.entity_id)}
-                ?multiple=${false}
-              >
-              </scheduler-entity-picker>
-            </scheduler-settings-row>
+            ${
+              domain == TIME_CONDITION_DOMAIN || domain == DATE_RANGE_CONDITION_DOMAIN
+                ? ''
+                : html`
+                    <scheduler-settings-row>
+                      <span slot="heading">
+                        ${hassLocalize('ui.components.selectors.selector.types.entity', this.hass)}
+                      </span>
+                      <scheduler-entity-picker
+                        .hass=${this.hass}
+                        .config=${this.config}
+                        .domain=${domain}
+                        @value-changed=${this._selectEntity}
+                        .value=${this.conditionIdx == i ? asArray(this.selectedEntity) : asArray(condition.entity_id)}
+                        ?multiple=${false}
+                      >
+                      </scheduler-entity-picker>
+                    </scheduler-settings-row>
+                  `
+            }
 
             <scheduler-settings-row>
               <span slot="heading">
@@ -380,18 +485,114 @@ export class SchedulerOptionsPanel extends LitElement {
                   )}
                 </ha-dropdown>
               </span>
-              <scheduler-combo-selector
-                .hass=${this.hass}
-                .config=${selector}
-                .value=${this.conditionIdx == i ? this.conditionValue : condition.value}
-                @value-changed=${this._conditionValueChanged}
-              >
-              </scheduler-combo-selector>
+              ${
+                domain == DATE_RANGE_CONDITION_DOMAIN
+                  ? this._renderDateRangeEditor(
+                      this.conditionIdx == i ? this.dateRangeParts : parseDateRangeValue(condition.value) || {}
+                    )
+                  : isNumericRangeMatchType(activeMatchType)
+                    ? this._renderNumericRangeEditor(
+                        this.conditionIdx == i ? this.numericRangeParts : parseNumericRangeValue(condition.value) || {},
+                        selector
+                      )
+                    : html`
+                        <scheduler-combo-selector
+                          .hass=${this.hass}
+                          .config=${selector}
+                          .value=${this.conditionIdx == i ? this.conditionValue : isSunMatchType(condition.match_type) ? sunOffsetToMinutes(condition.value) : condition.value}
+                          @value-changed=${this._conditionValueChanged}
+                        >
+                        </scheduler-combo-selector>
+                      `
+              }
             </scheduler-settings-row>
           </div>
         </scheduler-collapsible-section>
       `;
     });
+  }
+
+  _renderDateRangeEditor(parts: DateRangeParts) {
+    const language = this.hass.locale?.language;
+    const monthSelector = { select: { options: monthOptions(language) } };
+    const renderRow = (labelKey: string, monthPart: 'startMonth' | 'endMonth', dayPart: 'startDay' | 'endDay') => html`
+      <div class="date-range-row">
+        <span class="date-range-label">${localize(labelKey, this.hass)}</span>
+        <scheduler-combo-selector
+          class="date-range-month"
+          .hass=${this.hass}
+          .config=${monthSelector}
+          .value=${parts[monthPart] ? String(parts[monthPart]) : undefined}
+          @value-changed=${(ev: CustomEvent) => this._dateRangePartChanged(monthPart, ev)}
+        >
+        </scheduler-combo-selector>
+        <scheduler-combo-selector
+          class="date-range-day"
+          .hass=${this.hass}
+          .config=${{ select: { options: dayOptions(parts[monthPart]) } }}
+          .value=${parts[dayPart] ? String(parts[dayPart]) : undefined}
+          @value-changed=${(ev: CustomEvent) => this._dateRangePartChanged(dayPart, ev)}
+        >
+        </scheduler-combo-selector>
+      </div>
+    `;
+    return html`
+      <div class="date-range">
+        ${renderRow('ui.panel.options.conditions.date_from', 'startMonth', 'startDay')}
+        ${renderRow('ui.panel.options.conditions.date_to', 'endMonth', 'endDay')}
+      </div>
+    `;
+  }
+
+  _dateRangePartChanged(part: keyof DateRangeParts, ev: CustomEvent) {
+    const value = ev.detail.value ? Number(ev.detail.value) : undefined;
+    const parts: DateRangeParts = { ...this.dateRangeParts, [part]: value };
+    // keep the day within the chosen month (Feb allows 29)
+    if (part == 'startMonth' && parts.startDay)
+      parts.startDay = Math.min(parts.startDay, daysInMonth(parts.startMonth));
+    if (part == 'endMonth' && parts.endDay) parts.endDay = Math.min(parts.endDay, daysInMonth(parts.endMonth));
+    this.dateRangeParts = parts;
+    this.conditionValue = composeDateRangeValue(parts);
+    this._validateCondition();
+  }
+
+  _renderNumericRangeEditor(parts: NumericRangeParts, selector: any) {
+    // box inputs for both bounds, even when the entity selector is a
+    // slider: a slider would visually default to its minimum, which
+    // would look like a pre-filled bound the user never chose. The
+    // entity selector min/max/step/unit still apply to each bound.
+    const boundSelector =
+      selector && selector.hasOwnProperty('number') ? { number: { ...selector.number, mode: 'box' } } : selector;
+    const renderRow = (labelKey: string, part: 'min' | 'max') => html`
+      <div class="numeric-range-row">
+        <span class="numeric-range-label">${localize(labelKey, this.hass)}</span>
+        <scheduler-combo-selector
+          class="numeric-range-bound"
+          .hass=${this.hass}
+          .config=${boundSelector}
+          .value=${parts[part]}
+          @value-changed=${(ev: CustomEvent) => this._numericRangePartChanged(part, ev)}
+        >
+        </scheduler-combo-selector>
+      </div>
+    `;
+    return html`
+      <div class="numeric-range">
+        ${renderRow('ui.panel.options.conditions.numeric_min', 'min')}
+        ${renderRow('ui.panel.options.conditions.numeric_max', 'max')}
+      </div>
+    `;
+  }
+
+  _numericRangePartChanged(part: keyof NumericRangeParts, ev: CustomEvent) {
+    const raw = ev.detail.value;
+    const value = raw === undefined || raw === null || raw === '' || isNaN(Number(raw)) ? undefined : Number(raw);
+    const parts: NumericRangeParts = { ...this.numericRangeParts, [part]: value };
+    this.numericRangeParts = parts;
+    // undefined while a bound is missing or min exceeds max: the
+    // condition stays invalid instead of swapping the bounds
+    this.conditionValue = composeNumericRangeValue(parts);
+    this._validateCondition();
   }
 
   _updateActiveCondition(ev: CustomEvent) {
@@ -403,9 +604,23 @@ export class SchedulerOptionsPanel extends LitElement {
     if (idx === this.conditionIdx) return;
     this.conditionIdx = idx;
     const condition = this.schedule.entries[0].slots[0].conditions.items[idx];
+    if (condition)
+      this.selectedDomain = isTimeMatchType(condition.match_type)
+        ? TIME_CONDITION_DOMAIN
+        : isDateRangeMatchType(condition.match_type)
+          ? DATE_RANGE_CONDITION_DOMAIN
+          : computeDomain(condition.entity_id || '');
     this.selectedEntity = condition ? condition.entity_id : undefined;
     this.selectedMatchType = condition ? condition.match_type : undefined;
-    this.conditionValue = condition ? condition.value : undefined;
+    this.conditionValue = condition
+      ? isSunMatchType(condition.match_type)
+        ? sunOffsetToMinutes(condition.value)
+        : condition.value
+      : undefined;
+    this.dateRangeParts =
+      condition && isDateRangeMatchType(condition.match_type) ? parseDateRangeValue(condition.value) || {} : {};
+    this.numericRangeParts =
+      condition && isNumericRangeMatchType(condition.match_type) ? parseNumericRangeValue(condition.value) || {} : {};
   }
 
   _conditionItemOptionsClick(ev: CustomEvent, idx: number) {
@@ -419,6 +634,8 @@ export class SchedulerOptionsPanel extends LitElement {
           this.selectedEntity = undefined;
           this.selectedMatchType = undefined;
           this.conditionValue = undefined;
+          this.dateRangeParts = {};
+          this.numericRangeParts = {};
           this.conditionValid = false;
         });
         break;
@@ -436,6 +653,50 @@ export class SchedulerOptionsPanel extends LitElement {
 
   _selectMatchType(ev: CustomEvent) {
     const value: TConditionMatchType = ev.detail.item.value;
+    if (isNumericRangeMatchType(value) != isNumericRangeMatchType(this.selectedMatchType)) {
+      // Numeric-range conditions take a user-chosen "min..max" range;
+      // above/below take a single number. Seed one bound from the
+      // single value (above -> min, below -> max) and back, instead
+      // of discarding what the user already entered. Between and
+      // not_between share the same range, so switching between them
+      // keeps it as is.
+      if (isNumericRangeMatchType(value)) {
+        const single =
+          this.conditionValue !== undefined && !isNaN(Number(this.conditionValue))
+            ? Number(this.conditionValue)
+            : undefined;
+        this.numericRangeParts =
+          single === undefined
+            ? {}
+            : this.selectedMatchType == TConditionMatchType.Below
+              ? { max: single }
+              : { min: single };
+        this.conditionValue = composeNumericRangeValue(this.numericRangeParts);
+      } else {
+        const parts = parseNumericRangeValue(this.conditionValue) || this.numericRangeParts;
+        this.conditionValue =
+          value == TConditionMatchType.Below ? parts.max : value == TConditionMatchType.Above ? parts.min : undefined;
+        this.numericRangeParts = {};
+      }
+    } else if (isDateRangeMatchType(value) != isDateRangeMatchType(this.selectedMatchType)) {
+      // Date-range conditions take a user-chosen recurring month/day range.
+      this.dateRangeParts = isDateRangeMatchType(value) ? parseDateRangeValue(this.conditionValue) || {} : {};
+      this.conditionValue = isDateRangeMatchType(value)
+        ? isValidDateRangeValue(this.conditionValue)
+          ? normalizeDateRangeValue(String(this.conditionValue))
+          : undefined
+        : undefined;
+    } else if (isTimeMatchType(value) != isTimeMatchType(this.selectedMatchType)) {
+      // Time conditions take a user-chosen time of day ("HH:MM").
+      this.conditionValue = isTimeMatchType(value)
+        ? isValidTimeValue(this.conditionValue)
+          ? this.conditionValue
+          : undefined
+        : undefined;
+    } else if (isSunMatchType(value) != isSunMatchType(this.selectedMatchType)) {
+      // Sun conditions take a user-chosen offset in minutes; state conditions take a state.
+      this.conditionValue = isSunMatchType(value) ? sunOffsetToMinutes(this.conditionValue) : undefined;
+    }
     this.selectedMatchType = value;
     this._validateCondition();
   }
@@ -468,33 +729,78 @@ export class SchedulerOptionsPanel extends LitElement {
     if (this.selectedEntity) {
       const selector = computeStatesForEntity(this.selectedEntity, this.hass, this.config.customize);
       const matchTypes =
-        selector && selector.hasOwnProperty('number')
-          ? [TConditionMatchType.Above, TConditionMatchType.Below]
-          : [TConditionMatchType.Equal, TConditionMatchType.Unequal];
-      if (!this.selectedMatchType || !matchTypes.includes(this.selectedMatchType))
+        computeDomain(this.selectedEntity) == 'sun'
+          ? [TConditionMatchType.Equal, TConditionMatchType.Unequal, ...SUN_MATCH_TYPES]
+          : selector && selector.hasOwnProperty('number')
+            ? [
+                TConditionMatchType.Above,
+                TConditionMatchType.Below,
+                TConditionMatchType.Between,
+                TConditionMatchType.NotBetween,
+              ]
+            : [TConditionMatchType.Equal, TConditionMatchType.Unequal];
+      if (!this.selectedMatchType || !matchTypes.includes(this.selectedMatchType)) {
+        if (isNumericRangeMatchType(this.selectedMatchType)) {
+          // the "min..max" value means nothing for the new entity type
+          this.conditionValue = undefined;
+          this.numericRangeParts = {};
+        }
         this.selectedMatchType = matchTypes[0];
+      }
     }
     this._validateCondition();
   }
 
   _validateCondition() {
     this.conditionValid = false;
-    if (
-      !this.selectedEntity ||
-      !isDefined(this.conditionValue) ||
-      !this.selectedMatchType ||
-      this.conditionIdx === undefined
-    )
-      return;
-    const selector = computeStatesForEntity(this.selectedEntity, this.hass, this.config.customize);
-    if (!validateSelectorValue(this.conditionValue, selector)) return;
+    if (!isDefined(this.conditionValue) || !this.selectedMatchType || this.conditionIdx === undefined) return;
+    let condition: Condition;
+    if (isDateRangeMatchType(this.selectedMatchType)) {
+      // Date-range conditions have no entity: store only match_type and
+      // the user-chosen recurring "MM-DD..MM-DD" range.
+      const value = composeDateRangeValue(this.dateRangeParts) || this.conditionValue;
+      if (!isValidDateRangeValue(value)) return;
+      condition = {
+        match_type: this.selectedMatchType,
+        value: normalizeDateRangeValue(String(value)),
+      };
+    } else if (isTimeMatchType(this.selectedMatchType)) {
+      // Time conditions have no entity: store only match_type and the
+      // user-chosen time of day, no placeholder entity_id.
+      if (!isValidTimeValue(this.conditionValue)) return;
+      condition = {
+        match_type: this.selectedMatchType,
+        value: normalizeTimeValue(String(this.conditionValue)),
+      };
+    } else {
+      if (!this.selectedEntity) return;
+      const selector = isSunMatchType(this.selectedMatchType)
+        ? sunOffsetSelector()
+        : computeStatesForEntity(this.selectedEntity, this.hass, this.config.customize);
+      if (isNumericRangeMatchType(this.selectedMatchType)) {
+        // both bounds are user-chosen; incomplete or inverted
+        // (min > max) ranges stay invalid, bounds are never swapped
+        const value = composeNumericRangeValue(this.numericRangeParts) || this.conditionValue;
+        if (!isValidNumericRangeValue(value)) return;
+        const parts = parseNumericRangeValue(value)!;
+        if (!validateSelectorValue(parts.min, selector) || !validateSelectorValue(parts.max, selector)) return;
+        condition = {
+          entity_id: this.selectedEntity,
+          match_type: this.selectedMatchType,
+          value: normalizeNumericRangeValue(String(value)),
+          attribute: 'state',
+        };
+      } else {
+        if (!validateSelectorValue(this.conditionValue, selector)) return;
+        condition = {
+          entity_id: this.selectedEntity,
+          match_type: this.selectedMatchType,
+          value: this.conditionValue,
+          attribute: 'state',
+        };
+      }
+    }
     this.conditionValid = true;
-    const condition: Condition = {
-      entity_id: this.selectedEntity,
-      match_type: this.selectedMatchType,
-      value: this.conditionValue,
-      attribute: 'state',
-    };
     const conditions: Condition[] = Object.assign(this.schedule.entries[0].slots[0].conditions.items, {
       [this.conditionIdx]: condition,
     });
@@ -512,6 +818,8 @@ export class SchedulerOptionsPanel extends LitElement {
       this.selectedEntity = undefined;
       this.selectedMatchType = undefined;
       this.conditionValue = undefined;
+      this.dateRangeParts = {};
+      this.numericRangeParts = {};
       this.conditionValid = false;
     });
   }
@@ -665,6 +973,46 @@ export class SchedulerOptionsPanel extends LitElement {
       }
       .header > * {
         display: flex;
+      }
+      .date-range {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 100%;
+      }
+      .date-range-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .date-range-label {
+        min-width: 36px;
+      }
+      .date-range-month {
+        flex: 2;
+        min-width: 0;
+      }
+      .date-range-day {
+        flex: 1;
+        min-width: 0;
+      }
+      .numeric-range {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 100%;
+      }
+      .numeric-range-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .numeric-range-label {
+        min-width: 52px;
+      }
+      .numeric-range-bound {
+        flex: 1;
+        min-width: 0;
       }
       .header ha-dropdown {
         margin-bottom: -10px;

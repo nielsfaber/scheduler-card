@@ -76,7 +76,7 @@ export class SchedulerItemRow extends LitElement {
         const ts = this.schedule.timestamps![this.schedule.next_entries[0] || 0];
         return html`
           ${parts[0] ? unsafeHTML(parts[0]) : ''}
-          <scheduler-relative-time .hass=${this.hass} .datetime=${new Date(ts)}> </scheduler-relative-time>
+          ${ts ? html`<scheduler-relative-time .hass=${this.hass} .datetime=${new Date(ts)}> </scheduler-relative-time>` : ''}
           ${parts[1] ? unsafeHTML(parts[1]) : ''}
         `;
       }
