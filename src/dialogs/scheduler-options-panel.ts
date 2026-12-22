@@ -30,6 +30,14 @@ import { hassLocalize } from '../localize/hassLocalize';
 import { formatSelectorDisplay } from '../data/selectors/format_selector_display';
 import { isDefined } from '../lib/is_defined';
 import { SUN_MATCH_TYPES, isSunMatchType, sunOffsetSelector, sunOffsetToMinutes } from '../data/sun_condition';
+import {
+  TIME_CONDITION_DOMAIN,
+  TIME_MATCH_TYPES,
+  isTimeMatchType,
+  isValidTimeValue,
+  normalizeTimeValue,
+  timeSelector,
+} from '../data/time_condition';
 
 import '../components/scheduler-collapsible-section';
 import './dialog-select-condition';
@@ -283,18 +291,28 @@ export class SchedulerOptionsPanel extends LitElement {
     return conditions.map((condition, i) => {
       const entityId =
         this.conditionIdx == i ? this.selectedEntity || condition.entity_id || '' : condition.entity_id || '';
-      const domain = this.conditionIdx == i ? this.selectedDomain || computeDomain(entityId) : computeDomain(entityId);
+      const domain =
+        this.conditionIdx == i
+          ? this.selectedDomain ||
+            (isTimeMatchType(condition.match_type) ? TIME_CONDITION_DOMAIN : computeDomain(entityId))
+          : isTimeMatchType(condition.match_type)
+            ? TIME_CONDITION_DOMAIN
+            : computeDomain(entityId);
       const activeMatchType = this.conditionIdx == i ? this.selectedMatchType : condition.match_type;
-      const selector = isSunMatchType(activeMatchType)
-        ? sunOffsetSelector()
-        : computeStatesForEntity(entityId || domain, this.hass, this.config.customize);
+      const selector = isTimeMatchType(activeMatchType)
+        ? timeSelector()
+        : isSunMatchType(activeMatchType)
+          ? sunOffsetSelector()
+          : computeStatesForEntity(entityId || domain, this.hass, this.config.customize);
 
       const matchTypes =
-        domain == 'sun'
-          ? [TConditionMatchType.Equal, TConditionMatchType.Unequal, ...SUN_MATCH_TYPES]
-          : selector && selector.hasOwnProperty('number')
-            ? [TConditionMatchType.Above, TConditionMatchType.Below]
-            : [TConditionMatchType.Equal, TConditionMatchType.Unequal];
+        domain == TIME_CONDITION_DOMAIN
+          ? TIME_MATCH_TYPES
+          : domain == 'sun'
+            ? [TConditionMatchType.Equal, TConditionMatchType.Unequal, ...SUN_MATCH_TYPES]
+            : selector && selector.hasOwnProperty('number')
+              ? [TConditionMatchType.Above, TConditionMatchType.Below]
+              : [TConditionMatchType.Equal, TConditionMatchType.Unequal];
 
       const matchTypeIcons = {
         [TConditionMatchType.Equal]: 'mdi:equal',
@@ -305,6 +323,8 @@ export class SchedulerOptionsPanel extends LitElement {
         [TConditionMatchType.AfterSunrise]: 'mdi:weather-sunset-up',
         [TConditionMatchType.BeforeSunset]: 'mdi:weather-sunset-down',
         [TConditionMatchType.AfterSunset]: 'mdi:weather-sunset-down',
+        [TConditionMatchType.BeforeTime]: 'mdi:clock-outline',
+        [TConditionMatchType.AfterTime]: 'mdi:clock-outline',
       };
 
       const matchTypeValue = {
@@ -316,6 +336,8 @@ export class SchedulerOptionsPanel extends LitElement {
         [TConditionMatchType.AfterSunrise]: 'ui.panel.options.conditions.types.after_sunrise',
         [TConditionMatchType.BeforeSunset]: 'ui.panel.options.conditions.types.before_sunset',
         [TConditionMatchType.AfterSunset]: 'ui.panel.options.conditions.types.after_sunset',
+        [TConditionMatchType.BeforeTime]: 'ui.panel.options.conditions.types.before_time',
+        [TConditionMatchType.AfterTime]: 'ui.panel.options.conditions.types.after_time',
       };
 
       if (this.conditionIdx === i && !this.selectedMatchType) this.selectedMatchType = matchTypes[0];
@@ -324,13 +346,13 @@ export class SchedulerOptionsPanel extends LitElement {
         <scheduler-collapsible-section idx="${i}">
           <div slot="header">
             ${
-              condition.entity_id && condition.value !== undefined
+              (condition.entity_id || isTimeMatchType(condition.match_type)) && condition.value !== undefined
                 ? html`
                     <ha-icon
                       slot="icon"
-                      icon="${computeEntityIcon(condition.entity_id, this.config.customize, this.hass)}"
+                      icon="${isTimeMatchType(condition.match_type) ? 'mdi:clock-outline' : computeEntityIcon(condition.entity_id!, this.config.customize, this.hass)}"
                     ></ha-icon>
-                    ${capitalizeFirstLetter(localize(matchTypeValue[condition.match_type!], this.hass, ['{entity}', '{value}'], [computeEntityDisplay(condition.entity_id, this.hass, this.config.customize) || '', formatSelectorDisplay(isSunMatchType(condition.match_type) ? sunOffsetToMinutes(condition.value) : condition.value, selector, this.hass) ?? '']))}
+                    ${capitalizeFirstLetter(localize(matchTypeValue[condition.match_type!], this.hass, ['{entity}', '{value}'], [condition.entity_id ? computeEntityDisplay(condition.entity_id, this.hass, this.config.customize) || '' : '', formatSelectorDisplay(isSunMatchType(condition.match_type) ? sunOffsetToMinutes(condition.value) : condition.value, selector, this.hass) ?? '']))}
                   `
                 : localize('ui.panel.options.conditions.add_condition', this.hass)
             }
@@ -358,18 +380,26 @@ export class SchedulerOptionsPanel extends LitElement {
           </ha-dropdown>
 
           <div slot="content">
-            <scheduler-settings-row>
-              <span slot="heading"> ${hassLocalize('ui.components.selectors.selector.types.entity', this.hass)} </span>
-              <scheduler-entity-picker
-                .hass=${this.hass}
-                .config=${this.config}
-                .domain=${domain}
-                @value-changed=${this._selectEntity}
-                .value=${this.conditionIdx == i ? asArray(this.selectedEntity) : asArray(condition.entity_id)}
-                ?multiple=${false}
-              >
-              </scheduler-entity-picker>
-            </scheduler-settings-row>
+            ${
+              domain == TIME_CONDITION_DOMAIN
+                ? ''
+                : html`
+                    <scheduler-settings-row>
+                      <span slot="heading">
+                        ${hassLocalize('ui.components.selectors.selector.types.entity', this.hass)}
+                      </span>
+                      <scheduler-entity-picker
+                        .hass=${this.hass}
+                        .config=${this.config}
+                        .domain=${domain}
+                        @value-changed=${this._selectEntity}
+                        .value=${this.conditionIdx == i ? asArray(this.selectedEntity) : asArray(condition.entity_id)}
+                        ?multiple=${false}
+                      >
+                      </scheduler-entity-picker>
+                    </scheduler-settings-row>
+                  `
+            }
 
             <scheduler-settings-row>
               <span slot="heading">
@@ -417,6 +447,10 @@ export class SchedulerOptionsPanel extends LitElement {
     if (idx === this.conditionIdx) return;
     this.conditionIdx = idx;
     const condition = this.schedule.entries[0].slots[0].conditions.items[idx];
+    if (condition)
+      this.selectedDomain = isTimeMatchType(condition.match_type)
+        ? TIME_CONDITION_DOMAIN
+        : computeDomain(condition.entity_id || '');
     this.selectedEntity = condition ? condition.entity_id : undefined;
     this.selectedMatchType = condition ? condition.match_type : undefined;
     this.conditionValue = condition
@@ -454,7 +488,14 @@ export class SchedulerOptionsPanel extends LitElement {
 
   _selectMatchType(ev: CustomEvent) {
     const value: TConditionMatchType = ev.detail.item.value;
-    if (isSunMatchType(value) != isSunMatchType(this.selectedMatchType)) {
+    if (isTimeMatchType(value) != isTimeMatchType(this.selectedMatchType)) {
+      // Time conditions take a user-chosen time of day ("HH:MM").
+      this.conditionValue = isTimeMatchType(value)
+        ? isValidTimeValue(this.conditionValue)
+          ? this.conditionValue
+          : undefined
+        : undefined;
+    } else if (isSunMatchType(value) != isSunMatchType(this.selectedMatchType)) {
       // Sun conditions take a user-chosen offset in minutes; state conditions take a state.
       this.conditionValue = isSunMatchType(value) ? sunOffsetToMinutes(this.conditionValue) : undefined;
     }
@@ -503,24 +544,30 @@ export class SchedulerOptionsPanel extends LitElement {
 
   _validateCondition() {
     this.conditionValid = false;
-    if (
-      !this.selectedEntity ||
-      !isDefined(this.conditionValue) ||
-      !this.selectedMatchType ||
-      this.conditionIdx === undefined
-    )
-      return;
-    const selector = isSunMatchType(this.selectedMatchType)
-      ? sunOffsetSelector()
-      : computeStatesForEntity(this.selectedEntity, this.hass, this.config.customize);
-    if (!validateSelectorValue(this.conditionValue, selector)) return;
+    if (!isDefined(this.conditionValue) || !this.selectedMatchType || this.conditionIdx === undefined) return;
+    let condition: Condition;
+    if (isTimeMatchType(this.selectedMatchType)) {
+      // Time conditions have no entity: store only match_type and the
+      // user-chosen time of day, no placeholder entity_id.
+      if (!isValidTimeValue(this.conditionValue)) return;
+      condition = {
+        match_type: this.selectedMatchType,
+        value: normalizeTimeValue(String(this.conditionValue)),
+      };
+    } else {
+      if (!this.selectedEntity) return;
+      const selector = isSunMatchType(this.selectedMatchType)
+        ? sunOffsetSelector()
+        : computeStatesForEntity(this.selectedEntity, this.hass, this.config.customize);
+      if (!validateSelectorValue(this.conditionValue, selector)) return;
+      condition = {
+        entity_id: this.selectedEntity,
+        match_type: this.selectedMatchType,
+        value: this.conditionValue,
+        attribute: 'state',
+      };
+    }
     this.conditionValid = true;
-    const condition: Condition = {
-      entity_id: this.selectedEntity,
-      match_type: this.selectedMatchType,
-      value: this.conditionValue,
-      attribute: 'state',
-    };
     const conditions: Condition[] = Object.assign(this.schedule.entries[0].slots[0].conditions.items, {
       [this.conditionIdx]: condition,
     });
