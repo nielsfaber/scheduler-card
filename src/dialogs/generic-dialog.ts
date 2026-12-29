@@ -1,6 +1,7 @@
 import { LitElement, html, css, CSSResultGroup, TemplateResult } from 'lit';
 import { property, customElement, state } from 'lit/decorators.js';
 import { mdiClose } from '@mdi/js';
+import { fireEvent } from '../lib/fire_event';
 import { HomeAssistant } from '../lib/types';
 import { hassLocalize } from '../localize/hassLocalize';
 
@@ -25,8 +26,10 @@ export class GenericDialog extends LitElement {
   }
 
   public async closeDialog() {
-    if (this._params) this._params.cancel();
+    if (!this._params) return;
+    this._params.cancel();
     this._params = undefined;
+    fireEvent(this, 'dialog-closed', { dialog: this.localName });
   }
 
   render() {

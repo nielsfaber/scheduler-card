@@ -2,6 +2,7 @@ import { LitElement, html, css, CSSResultGroup } from 'lit';
 import { property, customElement, state } from 'lit/decorators.js';
 import { mdiChevronLeft, mdiClose } from '@mdi/js';
 import { TWeekday } from '../types';
+import { fireEvent } from '../lib/fire_event';
 import { HomeAssistant } from '../lib/types';
 import { localize } from '../localize/localize';
 import { computeDayDisplay } from '../data/format/compute_days_display';
@@ -40,8 +41,10 @@ export class DialogSelectWeekdays extends LitElement {
   }
 
   public async closeDialog() {
-    if (this._params) this._params.cancel();
+    if (!this._params) return;
+    this._params.cancel();
     this._params = undefined;
+    fireEvent(this, 'dialog-closed', { dialog: this.localName });
   }
 
   render() {

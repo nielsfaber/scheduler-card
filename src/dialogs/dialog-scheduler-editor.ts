@@ -80,7 +80,9 @@ export class DialogSchedulerEditor extends LitElement {
   }
 
   public async closeDialog() {
+    if (!this._params) return;
     this._params = undefined;
+    fireEvent(this, 'dialog-closed', { dialog: this.localName });
   }
 
   protected willUpdate(): void {

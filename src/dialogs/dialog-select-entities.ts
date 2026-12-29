@@ -5,6 +5,7 @@ import { computeActionDomains } from '../data/actions/compute_action_domains';
 import { sortByName } from '../lib/sort';
 import { styleMap } from 'lit/directives/style-map';
 import { localize } from '../localize/localize';
+import { fireEvent } from '../lib/fire_event';
 import { HomeAssistant } from '../lib/types';
 import { computeConditionDomains } from '../data/compute_condition_domains';
 import { computeDomain, friendlyName } from '../lib/entity';
@@ -105,11 +106,13 @@ export class DialogSelectEntities extends LitElement {
   }
 
   public async closeDialog() {
-    if (this._params) this._params.confirm({ domains: this._params.domains, entities: this._params.entities });
+    if (!this._params) return;
+    this._params.confirm({ domains: this._params.domains, entities: this._params.entities });
     this._params = undefined;
     this._clearSearch();
     this._height = undefined;
     this._width = undefined;
+    fireEvent(this, 'dialog-closed', { dialog: this.localName });
   }
 
   loadOptions() {

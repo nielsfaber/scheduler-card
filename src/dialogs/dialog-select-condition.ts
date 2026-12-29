@@ -4,6 +4,7 @@ import { mdiClose, mdiDotsVertical } from '@mdi/js';
 import { sortByName } from '../lib/sort';
 import { computeConditionDomains } from '../data/compute_condition_domains';
 import { localize } from '../localize/localize';
+import { fireEvent } from '../lib/fire_event';
 import { HomeAssistant } from '../lib/types';
 import { styleMap } from 'lit/directives/style-map';
 import { CardConfig } from '../types';
@@ -39,11 +40,13 @@ export class DialogSelectCondition extends LitElement {
   }
 
   public async closeDialog() {
-    if (this._params) this._params.cancel();
+    if (!this._params) return;
+    this._params.cancel();
     this._params = undefined;
     this._clearSearch();
     this._height = undefined;
     this._width = undefined;
+    fireEvent(this, 'dialog-closed', { dialog: this.localName });
   }
 
   async willUpdate() {
@@ -183,6 +186,7 @@ export class DialogSelectCondition extends LitElement {
     this._params!.confirm(key);
     this._params = undefined;
     this._clearSearch();
+    fireEvent(this, 'dialog-closed', { dialog: this.localName });
   }
 
   _toggleShowAll() {
