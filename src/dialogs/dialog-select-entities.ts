@@ -442,6 +442,10 @@ export class DialogSelectEntities extends LitElement {
         display: flex;
         justify-content: flex-end;
       }
+      /* The row toggles the entity. A click on the checkbox itself would reach the row twice. */
+      scheduler-list-item.nested ha-checkbox {
+        pointer-events: none;
+      }
       scheduler-list-item ha-checkbox,
       scheduler-list-item ha-icon-button,
       scheduler-list-item ha-button {
