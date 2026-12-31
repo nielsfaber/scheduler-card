@@ -16,7 +16,7 @@
       "set_hvac_mode": "ajuster le mode[ à {hvac_mode}]",
       "set_preset_mode": "choisir le pré-réglage[ {preset_mode}]",
       "set_fan_mode": "ajuster le mode de ventilation[ à {fan_mode}]",
-      "set_swing_mode": "set swing mode[ to {swing_mode}]"
+      "set_swing_mode": "ajuster le mode d'oscillation[ à {swing_mode}]"
     },
     "cover": {
       "close_cover": "fermer",
@@ -173,79 +173,79 @@
       },
       "card_editor": {
         "tabs": {
-          "entities": "Entities",
-          "other": "Other"
+          "entities": "Entités",
+          "other": "Autre"
         },
         "fields": {
           "title": {
-            "heading": "Title of the card",
+            "heading": "Titre de la carte",
             "options": {
               "standard": "standard",
-              "hidden": "hidden",
-              "custom": "custom"
+              "hidden": "masqué",
+              "custom": "personnalisé"
             },
-            "custom_title": "Custom title"
+            "custom_title": "Titre personnalisé"
           },
           "discover_existing": {
-            "heading": "Show all schedules",
-            "description": "This sets the 'discover existing' parameter. Previously created schedules will be automatically added to the card. "
+            "heading": "Afficher tous les horaires",
+            "description": "Ceci définit le paramètre 'discover existing'. Les horaires créés précédemment seront automatiquement ajoutés à la carte. "
           },
           "time_step": {
-            "heading": "Time step",
-            "description": "Resolution (in minutes) for creating schedules",
+            "heading": "Pas de temps",
+            "description": "Précision (en minutes) pour la création des horaires",
             "unit_minutes": "min"
           },
           "default_editor": {
-            "heading": "Default time editor",
+            "heading": "Éditeur d'horaire par défaut",
             "options": {
-              "single": "Single schedule mode",
-              "scheme": "Time scheme mode"
+              "single": "Mode simple",
+              "scheme": "Mode schéma"
             }
           },
           "sort_by": {
-            "heading": "Sorting options",
-            "description": "Order in which the schedules appear in the card",
+            "heading": "Options de tri",
+            "description": "Ordre dans lequel les horaires apparaissent dans la carte",
             "options": {
-              "relative_time": "Time remaining until next action",
-              "title": "Displayed title of the schedule",
-              "state": "Show active schedules on top"
+              "relative_time": "Temps restant avant la prochaine action",
+              "title": "Titre affiché de l'horaire",
+              "state": "Afficher les horaires actifs en premier"
             }
           },
           "display_format_primary": {
-            "heading": "Displayed primary info",
-            "description": "Configure which label is used for schedules in the overview",
+            "heading": "Information principale affichée",
+            "description": "Configurer le libellé utilisé pour les horaires dans la vue d'ensemble",
             "options": {
-              "default": "Schedule name",
-              "entity_action": "Summary of task"
+              "default": "Nom de l'horaire",
+              "entity_action": "Résumé de la tâche"
             }
           },
           "display_format_secondary": {
-            "heading": "Displayed secondary info",
-            "description": "Configure what additional properties are visible in the overview",
+            "heading": "Informations secondaires affichées",
+            "description": "Configurer les propriétés supplémentaires visibles dans la vue d'ensemble",
             "options": {
-              "relative_time": "Time remaining until next action",
-              "time": "Configured time for next action",
-              "days": "Repeated days of the week",
-              "additional_tasks": "Number of additional tasks"
+              "relative_time": "Temps restant avant la prochaine action",
+              "time": "Heure configurée pour la prochaine action",
+              "days": "Jours de répétition",
+              "additional_tasks": "Nombre de tâches supplémentaires"
             }
           },
           "show_header_toggle": {
-            "heading": "Show header toggle",
-            "description": "Show toggle switch at the top of the card for enabling/disabling all entities"
+            "heading": "Afficher l'interrupteur d'en-tête",
+            "description": "Afficher en haut de la carte un interrupteur pour activer/désactiver toutes les entités"
           },
           "show_toggle_switches": {
-            "heading": "Show toggle switches",
-            "description": "Show toggle switch for each individual schedule in the card"
+            "heading": "Afficher les interrupteurs",
+            "description": "Afficher un interrupteur pour chaque horaire de la carte"
           },
           "tags": {
             "heading": "Tags",
-            "description": "Use tags to divide schedules between multiple cards"
+            "description": "Utiliser des tags pour répartir les horaires entre plusieurs cartes"
           },
           "entities": {
-            "button_label": "Configure included entities",
-            "heading": "Included entities",
-            "description": "Select the entities that you want to control using the scheduler. You can click on a group to open it. Note that some entities (such as sensors) can only be used for conditions, not for actions.",
-            "included_number": "{number}/{total} selected"
+            "button_label": "Configurer les entités incluses",
+            "heading": "Entités incluses",
+            "description": "Sélectionnez les entités que vous voulez contrôler avec le planificateur. Vous pouvez cliquer sur un groupe pour l'ouvrir. Notez que certaines entités (comme les capteurs) ne peuvent être utilisées que pour les conditions, pas pour les actions.",
+            "included_number": "{number}/{total} sélectionnées"
           }
         }
       }
