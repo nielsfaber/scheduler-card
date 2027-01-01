@@ -67,7 +67,7 @@ export class DialogSchedulerEditor extends LitElement {
 
     const isTimeSchemeType =
       this.schedule.entries[this.selectedEntry!].slots.filter((e) => e.actions.length && isDefined(e.stop)).length >
-        0 ||
+      0 ||
       this.schedule.entries[this.selectedEntry!].slots.filter((e) => e.actions.length).length > 1 ||
       this.schedule.entries[this.selectedEntry!].slots.length > 3;
 
@@ -92,9 +92,8 @@ export class DialogSchedulerEditor extends LitElement {
     return html`
       <ha-dialog open @closed=${this.closeDialog} width="${this.large ? 'full' : 'medium'}" prevent-scrim-close>
         <ha-dialog-header slot="header">
-          ${
-            this._panel == 'main'
-              ? html`
+          ${this._panel == 'main'
+        ? html`
                   <ha-icon-button
                     slot="navigationIcon"
                     data-dialog="close"
@@ -106,36 +105,34 @@ export class DialogSchedulerEditor extends LitElement {
                     .label=""
                     .path=${mdiCogOutline}
                     @click=${() => {
-                      this._panel = 'options';
-                    }}
+            this._panel = 'options';
+          }}
                   ></ha-icon-button>
                 `
-              : html`
+        : html`
                   <ha-icon-button
                     slot="navigationIcon"
                     .label=${hassLocalize('ui.dialogs.more_info_control.dismiss', this.hass)}
                     .path=${mdiArrowLeft}
                     @click=${() => {
-                      this._panel = 'main';
-                    }}
+            this._panel = 'main';
+          }}
                   ></ha-icon-button>
                 `
-          }
+      }
           <div slot="title" @click=${() => (this.large = !this.large)}>
-            ${
-              this._params.editItem
-                ? this.schedule.name
-                  ? this.schedule?.name
-                  : localize('ui.panel.common.default_name', this.hass, '{id}', this._params.editItem)
-                : localize('ui.panel.common.new_schedule', this.hass)
-            }
+            ${this._params.editItem
+        ? this.schedule.name
+          ? this.schedule?.name
+          : localize('ui.panel.common.default_name', this.hass, '{id}', this._params.editItem)
+        : localize('ui.panel.common.new_schedule', this.hass)
+      }
           </div>
         </ha-dialog-header>
 
         <div class="content">
-          ${
-            this._panel == 'main'
-              ? html`
+          ${this._panel == 'main'
+        ? html`
                   <scheduler-main-panel
                     .hass=${this.hass}
                     .config=${this._params.cardConfig}
@@ -148,7 +145,7 @@ export class DialogSchedulerEditor extends LitElement {
                   >
                   </scheduler-main-panel>
                 `
-              : html`
+        : html`
                   <scheduler-options-panel
                     .hass=${this.hass}
                     .config=${this._params.cardConfig}
@@ -157,7 +154,7 @@ export class DialogSchedulerEditor extends LitElement {
                   >
                   </scheduler-options-panel>
                 `
-          }
+      }
         </div>
 
         <div class="buttons" slot="footer">

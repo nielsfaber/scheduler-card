@@ -271,8 +271,8 @@ export class SchedulerMainPanel extends LitElement {
           slot="contextMenu"
           @wa-select=${this._actionItemOptionsClick}
           @wa-after-hide=${(ev: Event) => {
-        ((ev.target as HTMLElement).firstElementChild as HTMLElement).blur();
-      }}
+          ((ev.target as HTMLElement).firstElementChild as HTMLElement).blur();
+        }}
           placement="bottom-end"
         >
           <ha-icon-button slot="trigger" .path=${mdiDotsVertical}> </ha-icon-button>
@@ -288,7 +288,7 @@ export class SchedulerMainPanel extends LitElement {
 
         <div slot="content">
           ${config.target
-        ? html`
+          ? html`
                   <scheduler-settings-row>
                     <span slot="heading">${hassLocalize('ui.components.entity.entity-picker.entity', this.hass)}</span>
                     <scheduler-entity-picker
@@ -304,24 +304,24 @@ export class SchedulerMainPanel extends LitElement {
                     </scheduler-entity-picker>
                   </scheduler-settings-row>
                 `
-        : ''
-      }
+          : ''
+        }
           ${fields.map((field) => {
-        const selector = selectorConfig(
-          action.service,
-          action.target?.entity_id,
-          field,
-          this.hass!,
-          this.config.customize
-        );
-        if (selector === null) return '';
-        const optional: boolean | undefined =
-          config.fields![field].optional || ((selector as NumberSelector).number || {}).optional;
-        const checked = optional ? Object.keys(action.service_data).includes(field) : true;
-        return html`
+          const selector = selectorConfig(
+            action.service,
+            action.target?.entity_id,
+            field,
+            this.hass!,
+            this.config.customize
+          );
+          if (selector === null) return '';
+          const optional: boolean | undefined =
+            config.fields![field].optional || ((selector as NumberSelector).number || {}).optional;
+          const checked = optional ? Object.keys(action.service_data).includes(field) : true;
+          return html`
               <scheduler-settings-row ?showPrefix=${optional}>
                 ${optional
-            ? html`
+              ? html`
                         <ha-checkbox
                           slot="prefix"
                           ?checked=${checked}
@@ -329,8 +329,8 @@ export class SchedulerMainPanel extends LitElement {
                         >
                         </ha-checkbox>
                       `
-            : ''
-          }
+              : ''
+            }
                 <span slot="heading"> ${formatFieldDisplay(action, field, this.hass, this.config.customize)} </span>
                 <scheduler-combo-selector
                   .hass=${this.hass}
@@ -342,7 +342,7 @@ export class SchedulerMainPanel extends LitElement {
                 </scheduler-combo-selector>
               </scheduler-settings-row>
             `;
-      })}
+        })}
         </div>
       </scheduler-collapsible-section>
     `
@@ -373,6 +373,7 @@ export class SchedulerMainPanel extends LitElement {
 
   _toggleOptionalField(ev: Event, field: string, selector: Selector) {
     const checked = (ev.target as HTMLInputElement).checked;
+    ev.stopPropagation();
     const value = checked ? defaultSelectorValue(selector) : undefined;
     if (checked) {
       this._selectField(

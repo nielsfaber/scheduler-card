@@ -95,14 +95,13 @@ export class SchedulerOptionsPanel extends LitElement {
     return html`
       <div class="header first">
         <span>${localize('ui.panel.options.conditions.header', this.hass)}:</span>
-        ${
-          this.schedule.entries[0].slots[0].conditions.items.length
-            ? html`
+        ${this.schedule.entries[0].slots[0].conditions.items.length
+        ? html`
                 <ha-dropdown
                   @wa-select=${this._conditionConfigOptionsClick}
                   @wa-after-hide=${(ev: Event) => {
-                    ((ev.target as HTMLElement).firstElementChild as HTMLElement).blur();
-                  }}
+            ((ev.target as HTMLElement).firstElementChild as HTMLElement).blur();
+          }}
                   placement="bottom-end"
                 >
                   <ha-icon-button slot="trigger" .path=${mdiCog}> </ha-icon-button>
@@ -135,8 +134,8 @@ export class SchedulerOptionsPanel extends LitElement {
                   </ha-dropdown-item>
                 </ha-dropdown>
               `
-            : ''
-        }
+        : ''
+      }
       </div>
       <scheduler-collapsible-group
         ?disabled=${!this.conditionValid}
@@ -193,6 +192,7 @@ export class SchedulerOptionsPanel extends LitElement {
           value=${this.schedule.name || ''}
           placeholder=${this.schedule.name ? '' : hassLocalize('ui.common.name', this.hass)}
           @input=${this.updateName}
+          @change=${(ev: Event) => { ev.stopPropagation() }}
         ></ha-input>
       </div>
 
@@ -208,16 +208,16 @@ export class SchedulerOptionsPanel extends LitElement {
 
         <ha-dropdown
           @wa-after-hide=${(ev: Event) => {
-            ev.stopPropagation();
-            ((ev.target as HTMLElement).querySelector('ha-button') as HTMLInputElement).blur();
-          }}
+        ev.stopPropagation();
+        ((ev.target as HTMLElement).querySelector('ha-button') as HTMLInputElement).blur();
+      }}
           @click=${(ev: Event) => {
-            ev.preventDefault();
-            ev.stopImmediatePropagation();
-          }}
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }}
           @wa-after-show=${(ev: Event) => {
-            ((ev.target as HTMLElement).querySelector('ha-input') as HTMLInputElement).focus();
-          }}
+        ((ev.target as HTMLElement).querySelector('ha-input') as HTMLInputElement).focus();
+      }}
           placement="bottom-start"
         >
           <ha-button appearance="plain" slot="trigger">
@@ -230,11 +230,12 @@ export class SchedulerOptionsPanel extends LitElement {
               .value=${this.customTagValue}
               .label=${hassLocalize('ui.panel.config.tag.add_tag', this.hass)}
               @input=${(ev: Event) => {
-                this.customTagValue = (ev.currentTarget as any).value;
-              }}
+        this.customTagValue = (ev.currentTarget as any).value;
+      }}
               @keydown=${(ev: KeyboardEvent) => {
-                if (ev.key === 'Enter') this._customTagConfirmClick(ev);
-              }}
+        if (ev.key === 'Enter') this._customTagConfirmClick(ev);
+      }}
+              @change=${(ev: Event) => { ev.stopPropagation() }}
               .placeholder=""
             ></ha-input>
             <ha-button appearance="plain" @click=${this._customTagConfirmClick}>
@@ -309,17 +310,16 @@ export class SchedulerOptionsPanel extends LitElement {
       return html`
         <scheduler-collapsible-section idx="${i}">
           <div slot="header">
-            ${
-              condition.entity_id && condition.value !== undefined
-                ? html`
+            ${condition.entity_id && condition.value !== undefined
+          ? html`
                     <ha-icon
                       slot="icon"
                       icon="${computeEntityIcon(condition.entity_id, this.config.customize, this.hass)}"
                     ></ha-icon>
                     ${capitalizeFirstLetter(localize(matchTypeValue[condition.match_type!], this.hass, ['{entity}', '{value}'], [computeEntityDisplay(condition.entity_id, this.hass, this.config.customize) || '', formatSelectorDisplay(condition.value, selector, this.hass) ?? '']))}
                   `
-                : localize('ui.panel.options.conditions.add_condition', this.hass)
-            }
+          : localize('ui.panel.options.conditions.add_condition', this.hass)
+        }
           </div>
           <ha-dropdown
             slot="contextMenu"
@@ -363,12 +363,12 @@ export class SchedulerOptionsPanel extends LitElement {
                 <ha-dropdown
                   @wa-select=${this._selectMatchType}
                   @wa-after-hide=${(ev: Event) => {
-                    ((ev.target as HTMLElement).firstElementChild as HTMLElement).blur();
-                  }}
+          ((ev.target as HTMLElement).firstElementChild as HTMLElement).blur();
+        }}
                 >
                   <ha-icon-button slot="trigger" .path=${mdiPencil}> </ha-icon-button>
                   ${matchTypes.map(
-                    (e) => html`
+          (e) => html`
                       <ha-dropdown-item
                         ?noninteractive=${this.conditionIdx == i ? this.selectedMatchType == e : condition.match_type == e}
                         value="${e}"
@@ -377,7 +377,7 @@ export class SchedulerOptionsPanel extends LitElement {
                         ${capitalizeFirstLetter(localize(matchTypeValue[e], this.hass, ['{entity}', '{value}'], ['', '']))}
                       </ha-dropdown-item>
                     `
-                  )}
+        )}
                 </ha-dropdown>
               </span>
               <scheduler-combo-selector
@@ -568,6 +568,7 @@ export class SchedulerOptionsPanel extends LitElement {
 
   toggleEnableDateRange(ev: Event) {
     const checked = (ev.target as HTMLInputElement).checked;
+    ev.stopPropagation();
     this.schedule = {
       ...this.schedule!,
       start_date: checked ? this.startDate : undefined,

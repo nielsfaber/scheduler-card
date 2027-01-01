@@ -200,9 +200,8 @@ export class SchedulerComboSelector extends LitElement {
 
       return html`
         <div class="slider-wrapper">
-          ${
-            boxMode
-              ? html`
+          ${boxMode
+          ? html`
                   <ha-input
                     .inputMode=${config.step && Number(config.step) % 1 == 0 ? 'numeric' : 'decimal'}
                     .min=${config.min}
@@ -216,10 +215,11 @@ export class SchedulerComboSelector extends LitElement {
                     autoValidate
                     .validityTransform=${validateBoxInput}
                     @input=${boxValueChanged}
+                    @change=${(ev: Event) => { ev.stopPropagation() }}
                   >
                   </ha-input>
                 `
-              : html`
+          : html`
                   <ha-slider
                     .min=${config.min}
                     .max=${config.max}
@@ -230,7 +230,7 @@ export class SchedulerComboSelector extends LitElement {
                   ></ha-slider>
                   <span class="value">${value} ${config.unit || ''}</span>
                 `
-          }
+        }
         </div>
       `;
     } else if ((this.config as StringSelector).text) {
