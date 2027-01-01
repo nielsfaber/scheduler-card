@@ -6,6 +6,7 @@ import { actionItem as domainsActionItem, computeActionDomains } from '../data/a
 import { sortByName } from '../lib/sort';
 import { styleMap } from 'lit/directives/style-map';
 import { localize } from '../localize/localize';
+import { fireEvent } from '../lib/fire_event';
 import { HomeAssistant } from '../lib/types';
 import { Action, CardConfig } from '../types';
 import { hassLocalize } from '../localize/hassLocalize';
@@ -45,11 +46,13 @@ export class DialogSelectAction extends LitElement {
   }
 
   public async closeDialog() {
-    if (this._params) this._params.cancel();
+    if (!this._params) return;
+    this._params.cancel();
     this._params = undefined;
     this._clearSearch();
     this._height = undefined;
     this._width = undefined;
+    fireEvent(this, 'dialog-closed', { dialog: this.localName });
   }
 
   async willUpdate() {
@@ -286,6 +289,7 @@ export class DialogSelectAction extends LitElement {
     this._params!.confirm(item.action);
     this._params = undefined;
     this._clearSearch();
+    fireEvent(this, 'dialog-closed', { dialog: this.localName });
   }
 
   _clearSearch() {
