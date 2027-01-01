@@ -22,6 +22,7 @@ import './scheduler-card-editor';
 import './dialogs/dialog-scheduler-editor';
 import './components/scheduler-item-row';
 import { entityIncludedByConfig } from './data/actions/entity_included_by_config';
+import { live } from 'lit/directives/live.js';
 
 @customElement('scheduler-card')
 export class SchedulerCard extends LitElement {
@@ -159,7 +160,7 @@ export class SchedulerCard extends LitElement {
 
           ${
             Object.keys(this.schedules || {}).length && this._config.show_header_toggle
-              ? html` <ha-switch ?checked=${headerToggleState} @change=${this.toggleDisableAll}> </ha-switch> `
+              ? html` <ha-switch .checked=${live(headerToggleState)} @change=${this.toggleDisableAll}> </ha-switch> `
               : ''
           }
         </div>
