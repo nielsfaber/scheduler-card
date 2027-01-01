@@ -283,6 +283,10 @@ export const supportedActions: Record<string, Record<string, ActionConfig>> = {
         brightness: {
           optional: true,
         },
+        effect: {
+          optional: true,
+          supported_features: 4,
+        },
       },
     },
     turn_off: {

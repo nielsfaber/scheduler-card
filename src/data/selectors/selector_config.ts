@@ -153,6 +153,8 @@ const selectorConfigFromEntity = (entityId: string, field: string, hass: HomeAss
     case 'input_select.option':
     case 'select.option':
       return listSelector({ options: computeOptionIcons(attr.options) });
+    case 'light.effect':
+      return listSelector({ options: computeOptionIcons(attr.effect_list) });
     case 'light.brightness':
       return numericSelector({ min: 0, max: 100, step: 1, unit: '%', scale_factor: 2.55 });
     case 'media_player.source':
