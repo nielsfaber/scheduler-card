@@ -6,7 +6,6 @@ import { Action } from '../../types';
 import { hassLocalize } from '../../localize/hassLocalize';
 import { parseCustomActions, parseExcludedActions } from './parse_custom_actions';
 import { formatActionDisplay } from '../format/format_action_display';
-import { caseInsensitiveStringCompare } from '../../lib/string_compare';
 import { serviceIcons } from '../format/service_icons';
 import { parseCustomVariable } from '../selectors/selector_config';
 import { defaultSelectorValue } from '../selectors/default_selector_value';
@@ -23,6 +22,9 @@ export interface actionItem {
   icon: string;
   action: Action;
 }
+
+const containsSubstringCaseInsensitive = (str, sub) =>
+  str.toLowerCase().includes(sub.toLowerCase());
 
 export const computeActionsForDomain = (hass: HomeAssistant, domain: string, config: entityConfig) => {
   const isSupportedAction = (action: string) => {
@@ -103,8 +105,8 @@ export const computeActionsForDomain = (hass: HomeAssistant, domain: string, con
       (e) =>
         !excludedActions.some((a) => {
           return (
-            caseInsensitiveStringCompare(computeEntity(e.action.service), a) > 0 ||
-            caseInsensitiveStringCompare(formatActionDisplay(e.action, hass, config.customize), a) > 0
+            containsSubstringCaseInsensitive(computeEntity(e.action.service), a) ||
+            containsSubstringCaseInsensitive(formatActionDisplay(e.action, hass, config.customize), a)
           );
         })
     );
