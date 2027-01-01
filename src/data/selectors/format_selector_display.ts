@@ -13,10 +13,9 @@ export const formatSelectorDisplay = (value: any, selector: Selector | null, has
       typeof e == 'string' ? Object(<SelectOption>{ value: e, label: e }) : e
     );
     let match = options?.find((e) => e.value == value);
+    if (match) value = match.label;
     if (config.translation_key)
-      value =
-        hassLocalize(config.translation_key.replace('${value}', value), hass, false) || match ? match?.label : value;
-    else if (match) value = match.label;
+      value = hassLocalize(config.translation_key.replace('${value}', value), hass, false) || value;
   }
 
   if (Object.keys(selector).includes('number') && (selector as NumberSelector).number) {

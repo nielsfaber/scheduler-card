@@ -159,7 +159,7 @@ export class DialogSelectEntities extends LitElement {
             <ha-icon-button
               slot="navigationIcon"
               data-dialog="close"
-              .label=${hassLocalize('ui.dialogs.more_info_control.dismiss', this.hass)}
+              .label=${hassLocalize('ui.common.close', this.hass)}
               .path=${mdiClose}
             ></ha-icon-button>
             <div slot="title">${localize('ui.dialog.entity_picker.title', this.hass)}</div>

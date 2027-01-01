@@ -99,7 +99,7 @@ export class DialogSchedulerEditor extends LitElement {
                   <ha-icon-button
                     slot="navigationIcon"
                     data-dialog="close"
-                    .label=${hassLocalize('ui.dialogs.more_info_control.dismiss', this.hass)}
+                    .label=${hassLocalize('ui.common.close', this.hass)}
                     .path=${mdiClose}
                   ></ha-icon-button>
                   <ha-icon-button
@@ -114,7 +114,7 @@ export class DialogSchedulerEditor extends LitElement {
         : html`
                   <ha-icon-button
                     slot="navigationIcon"
-                    .label=${hassLocalize('ui.dialogs.more_info_control.dismiss', this.hass)}
+                    .label=${hassLocalize('ui.common.back', this.hass)}
                     .path=${mdiArrowLeft}
                     @click=${() => {
             this._panel = 'main';
