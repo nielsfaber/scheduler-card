@@ -16,7 +16,7 @@
       "set_hvac_mode": "Modus setzen[ auf {hvac_mode}]",
       "set_preset_mode": "Voreinstellung setzen[ auf {preset_mode}]",
       "set_fan_mode": "Lüftermodus einstellen[ auf {fan_mode}]",
-      "set_swing_mode": "set swing mode[ to {swing_mode}]"
+      "set_swing_mode": "Swing-Modus einstellen[ auf {swing_mode}]"
     },
     "cover": {
       "close_cover": "Schließen",
@@ -173,79 +173,79 @@
       },
       "card_editor": {
         "tabs": {
-          "entities": "Entities",
-          "other": "Other"
+          "entities": "Entitäten",
+          "other": "Sonstiges"
         },
         "fields": {
           "title": {
-            "heading": "Title of the card",
+            "heading": "Titel der Karte",
             "options": {
-              "standard": "standard",
-              "hidden": "hidden",
-              "custom": "custom"
+              "standard": "Standard",
+              "hidden": "ausgeblendet",
+              "custom": "benutzerdefiniert"
             },
-            "custom_title": "Custom title"
+            "custom_title": "Eigener Titel"
           },
           "discover_existing": {
-            "heading": "Show all schedules",
-            "description": "This sets the 'discover existing' parameter. Previously created schedules will be automatically added to the card. "
+            "heading": "Alle Zeitpläne anzeigen",
+            "description": "Setzt den Parameter 'discover existing'. Bereits erstellte Zeitpläne werden automatisch zur Karte hinzugefügt."
           },
           "time_step": {
-            "heading": "Time step",
-            "description": "Resolution (in minutes) for creating schedules",
+            "heading": "Zeitraster",
+            "description": "Auflösung (in Minuten) beim Erstellen von Zeitplänen",
             "unit_minutes": "min"
           },
           "default_editor": {
-            "heading": "Default time editor",
+            "heading": "Standard-Zeiteditor",
             "options": {
-              "single": "Single schedule mode",
-              "scheme": "Time scheme mode"
+              "single": "Einzelmodus",
+              "scheme": "Schemamodus"
             }
           },
           "sort_by": {
-            "heading": "Sorting options",
-            "description": "Order in which the schedules appear in the card",
+            "heading": "Sortierung",
+            "description": "Reihenfolge, in der die Zeitpläne in der Karte erscheinen",
             "options": {
-              "relative_time": "Time remaining until next action",
-              "title": "Displayed title of the schedule",
-              "state": "Show active schedules on top"
+              "relative_time": "Verbleibende Zeit bis zur nächsten Aktion",
+              "title": "Angezeigter Titel des Zeitplans",
+              "state": "Aktive Zeitpläne oben anzeigen"
             }
           },
           "display_format_primary": {
-            "heading": "Displayed primary info",
-            "description": "Configure which label is used for schedules in the overview",
+            "heading": "Angezeigte Hauptinfo",
+            "description": "Legt fest, welche Bezeichnung für Zeitpläne in der Übersicht verwendet wird",
             "options": {
-              "default": "Schedule name",
-              "entity_action": "Summary of task"
+              "default": "Name des Zeitplans",
+              "entity_action": "Zusammenfassung der Aufgabe"
             }
           },
           "display_format_secondary": {
-            "heading": "Displayed secondary info",
-            "description": "Configure what additional properties are visible in the overview",
+            "heading": "Angezeigte Zusatzinfo",
+            "description": "Legt fest, welche zusätzlichen Eigenschaften in der Übersicht sichtbar sind",
             "options": {
-              "relative_time": "Time remaining until next action",
-              "time": "Configured time for next action",
-              "days": "Repeated days of the week",
-              "additional_tasks": "Number of additional tasks"
+              "relative_time": "Verbleibende Zeit bis zur nächsten Aktion",
+              "time": "Eingestellte Zeit der nächsten Aktion",
+              "days": "Wiederholte Wochentage",
+              "additional_tasks": "Anzahl weiterer Aufgaben"
             }
           },
           "show_header_toggle": {
-            "heading": "Show header toggle",
-            "description": "Show toggle switch at the top of the card for enabling/disabling all entities"
+            "heading": "Hauptschalter anzeigen",
+            "description": "Schalter oben in der Karte anzeigen, um alle Entitäten zu aktivieren/deaktivieren"
           },
           "show_toggle_switches": {
-            "heading": "Show toggle switches",
-            "description": "Show toggle switch for each individual schedule in the card"
+            "heading": "Schalter anzeigen",
+            "description": "Für jeden einzelnen Zeitplan in der Karte einen Schalter anzeigen"
           },
           "tags": {
             "heading": "Tags",
-            "description": "Use tags to divide schedules between multiple cards"
+            "description": "Mit Tags lassen sich Zeitpläne auf mehrere Karten aufteilen"
           },
           "entities": {
-            "button_label": "Configure included entities",
-            "heading": "Included entities",
-            "description": "Select the entities that you want to control using the scheduler. You can click on a group to open it. Note that some entities (such as sensors) can only be used for conditions, not for actions.",
-            "included_number": "{number}/{total} selected"
+            "button_label": "Enthaltene Entitäten konfigurieren",
+            "heading": "Enthaltene Entitäten",
+            "description": "Wähle die Entitäten aus, die du mit dem Zeitplaner steuern möchtest. Eine Gruppe lässt sich per Klick öffnen. Manche Entitäten (z. B. Sensoren) können nur für Bedingungen verwendet werden, nicht für Aktionen.",
+            "included_number": "{number}/{total} ausgewählt"
           }
         }
       }
