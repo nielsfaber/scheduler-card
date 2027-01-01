@@ -1,6 +1,5 @@
 {
-  "name": "Scheduler Card",
-  "render_readme": true,
-  "filename": "scheduler-card.js",
-  "homeassistant": "2026.10.0"
+  "name": "Scheduler Card Indicators",
+  "filename": "scheduler-condition-badge.js",
+  "content_in_root": true
 }
