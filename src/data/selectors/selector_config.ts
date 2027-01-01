@@ -114,7 +114,7 @@ const selectorConfigFromEntity = (entityId: string, field: string, hass: HomeAss
     case 'climate.preset_mode':
       return listSelector({
         options: computeOptionIcons(attr.preset_modes),
-        translation_key: 'state_attributes.climate.preset_mode.${value}',
+        translation_key: 'component.climate.entity_component._.state_attributes.preset_mode.state.${value}',
       });
     case 'climate.fan_mode':
       return listSelector({ options: computeOptionIcons(attr.fan_modes) });

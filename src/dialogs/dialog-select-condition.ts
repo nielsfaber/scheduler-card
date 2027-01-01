@@ -59,7 +59,7 @@ export class DialogSelectCondition extends LitElement {
             <ha-icon-button
               slot="navigationIcon"
               data-dialog="close"
-              .label=${hassLocalize('ui.dialogs.more_info_control.dismiss', this.hass)}
+              .label=${hassLocalize('ui.common.close', this.hass)}
               .path=${mdiClose}
             ></ha-icon-button>
             <div slot="title">${localize('ui.panel.options.conditions.add_condition', this.hass)}</div>

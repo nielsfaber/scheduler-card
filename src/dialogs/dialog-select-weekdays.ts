@@ -54,7 +54,7 @@ export class DialogSelectWeekdays extends LitElement {
               ? html`
                   <ha-icon-button
                     slot="navigationIcon"
-                    .label=${hassLocalize('ui.dialogs.more_info_control.dismiss', this.hass)}
+                    .label=${hassLocalize('ui.common.back', this.hass)}
                     .path=${mdiChevronLeft}
                     @click=${this.backClick}
                   ></ha-icon-button>
@@ -63,7 +63,7 @@ export class DialogSelectWeekdays extends LitElement {
                   <ha-icon-button
                     slot="navigationIcon"
                     data-dialog="close"
-                    .label=${hassLocalize('ui.dialogs.more_info_control.dismiss', this.hass)}
+                    .label=${hassLocalize('ui.common.close', this.hass)}
                     .path=${mdiClose}
                   ></ha-icon-button>
                 `
