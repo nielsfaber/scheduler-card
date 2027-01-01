@@ -703,6 +703,7 @@ Currently the following languages are supported:
 
 | Language    | Code(s)    | Status / Remarks  |
 | ----------- | ---------- | ----------------- |
+| العربية     | ar         |                   |
 | Čeština     | cs         |                   |
 | Deutsch     | de         |                   |
 | **English** | en         | Default language. |
