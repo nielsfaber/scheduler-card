@@ -6,6 +6,10 @@ type FormatOptions = {
   am_pm?: boolean;
 };
 
+// Keep the sign between editing the hour and minute fields: the picker reloads the string after each change.
+export const isNegativeOffset = (hours: number, minutes: number) =>
+  hours < 0 || minutes < 0 || (hours == 0 && Object.is(minutes, -0));
+
 export const timeToString = (input: Time, formatOptions: FormatOptions = { seconds: true }) => {
   let output = '';
 
@@ -23,7 +27,7 @@ export const timeToString = (input: Time, formatOptions: FormatOptions = { secon
   } else {
     output =
       input.mode +
-      (input.hours < 0 || input.minutes < 0 ? '-' : '+') +
+      (isNegativeOffset(input.hours, input.minutes) ? '-' : '+') +
       String(Math.abs(input.hours)).padStart(2, '0') +
       ':' +
       String(Math.abs(input.minutes)).padStart(2, '0');
