@@ -116,7 +116,7 @@ Typically an entity is a device in your house, but you can also control an `auto
 
 __Actions__
 The actions that you can perform for the selected entity show up here.
- Typically an action is to either 'turn on' or 'turn off' a device. But some entities have more capabilities. If you are missing an action, you can add it yourself using the [customize](#customization) configuration.
+ Typically an action is to either 'turn on' or 'turn off' a device. But some entities have more capabilities. If you are missing an action, you can add it yourself using the [customize](#customize) configuration.
 
 
  Actions can contain a variable setting (e.g. turn on a lamp at specific brightness, or change the setpoint for a thermostat).
@@ -425,7 +425,7 @@ Actions are linked to their entities, so the entity ID is sent together with the
 | ------------ | ------ | ----------------- | ------------------------------------------------------ |
 | service      | string | **Required**      | Service to be executed                                 |
 | service_data | map    | none              | Additional parameters to use for the service call      |
-| variables    | map    | none              | Add variables. See [action variable](#action-variable) |
+| variables    | map    | none              | Add variables. See [action variable](#numeric-action-variable) |
 | name         | string | (same as service) | Displayed name for action                              |
 | icon         | string | "flash"           | Displayed icon for action                              |
 
