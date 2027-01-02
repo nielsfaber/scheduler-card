@@ -1,7 +1,10 @@
 import { Time, TimeMode } from '../../types';
 import { roundTime } from './round_time';
+import { getDateParts } from './time_zone';
 
-export const parseTimeString = (string: string): Time => {
+// Schedule times are on the server's clock. So pass the server time zone to read a timestamp (sunrise or sunset of
+// sun.sun), also when the user profile is set to the browser time zone.
+export const parseTimeString = (string: string, timeZone?: string): Time => {
   if (string.match(/^([0-9:]+)$/)) {
     const parts = string.split(':').map(Number);
     const time = roundTime({ hours: parts[0], minutes: parts[1], seconds: parts[2] });
@@ -30,8 +33,7 @@ export const parseTimeString = (string: string): Time => {
     };
   }
 
-  const ts = new Date(string);
-  const time = roundTime({ hours: ts.getHours(), minutes: ts.getMinutes(), seconds: ts.getSeconds() });
+  const time = roundTime(getDateParts(new Date(string), timeZone));
   return {
     mode: TimeMode.Fixed,
     hours: time.hours,

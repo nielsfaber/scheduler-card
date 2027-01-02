@@ -273,7 +273,7 @@ export class SchedulerTimeslotEditor extends LitElement {
             ? this.hass.states['sun.sun'].attributes['next_rising']
             : this.hass.states['sun.sun'].attributes['next_setting'];
 
-        const offset = computeTimeOffset(time, referenceTime);
+        const offset = computeTimeOffset(time, referenceTime, this.hass.config.time_zone);
         time = { mode: timeInputMode, hours: offset.hours, minutes: offset.minutes };
       }
       time = roundTime(time, stepSize);

@@ -24,7 +24,7 @@ export const insertTimeslot = (schedule: Schedule, entry: number, slotIdx: numbe
         ? hass.states['sun.sun'].attributes['next_rising']
         : hass.states['sun.sun'].attributes['next_setting'];
 
-    let refTime = parseTimeString(referenceTime);
+    let refTime = parseTimeString(referenceTime, hass.config.time_zone);
     startTime = addTimeOffset(refTime, { hours: startTime.hours, minutes: startTime.minutes });
   }
 
