@@ -348,10 +348,11 @@ export class SchedulerTimePicker extends LitElement {
   private _convertTimeMode(newMode?: TimeMode) {
     const tsSunrise = this.hass.states['sun.sun'].attributes['next_rising'];
     const tsSunset = this.hass.states['sun.sun'].attributes['next_setting'];
+    const timeZone = this.hass.config.time_zone;
 
     if ((newMode && newMode != TimeMode.Fixed) || this.mode == TimeMode.Fixed) {
-      const sunriseOffset = computeTimeOffset({ hours: this.hours, minutes: this.minutes }, tsSunrise);
-      const sunsetOffset = computeTimeOffset({ hours: this.hours, minutes: this.minutes }, tsSunset);
+      const sunriseOffset = computeTimeOffset({ hours: this.hours, minutes: this.minutes }, tsSunrise, timeZone);
+      const sunsetOffset = computeTimeOffset({ hours: this.hours, minutes: this.minutes }, tsSunset, timeZone);
 
       const offsetMinsSunrise = sunriseOffset.hours * 60 + sunriseOffset.minutes;
       const offsetMinsSunset = sunsetOffset.hours * 60 + sunsetOffset.minutes;
@@ -369,7 +370,7 @@ export class SchedulerTimePicker extends LitElement {
         minutes: offsetTime.minutes,
       };
     } else {
-      let fixedTime = this.mode == TimeMode.Sunrise ? parseTimeString(tsSunrise) : parseTimeString(tsSunset);
+      let fixedTime = parseTimeString(this.mode == TimeMode.Sunrise ? tsSunrise : tsSunset, timeZone);
       fixedTime = addTimeOffset(fixedTime, { hours: this.hours, minutes: this.minutes });
 
       return {
