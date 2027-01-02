@@ -121,9 +121,10 @@ export const computeActionsForDomain = (hass: HomeAssistant, domain: string, con
       Object.entries(action.variables).forEach(([field, config]) => {
         let selector = parseCustomVariable(config);
         let defaultValue = defaultSelectorValue(selector);
-        if (!isDefined(action.service_data[field]) && isDefined(defaultValue))
+        const isPlaceholder = action.service_data[field] === `{${field}}`;
+        if ((!isDefined(action.service_data[field]) || isPlaceholder) && isDefined(defaultValue))
           action = { ...action, service_data: { ...action.service_data, [field]: defaultValue } };
-        else if (!isDefined(action.service_data[field]))
+        else if (!isDefined(action.service_data[field]) || isPlaceholder)
           action = { ...action, service_data: { ...action.service_data, [field]: null } };
       });
     }

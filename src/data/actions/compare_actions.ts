@@ -24,16 +24,12 @@ export const compareActions = (actionA: CustomActionConfig | ActionConfig, actio
 
   if (
     !serviceArgs.every((key) => {
-      if (Object.keys(serviceDataA).includes(key) && Object.keys(serviceDataB).includes(key)) {
-        return deepCompare(serviceDataA[key], serviceDataB[key]);
-      }
-
       if (Object.keys(variablesA).includes(key)) {
-        let variableConfig = variablesA[key];
-        let value = serviceDataB[key];
+        const variableConfig = variablesA[key];
+        const value = serviceDataB[key];
 
         if (Object.keys(variableConfig).includes('options')) {
-          let selector = listSelector({ options: (variableConfig as any).options });
+          const selector = listSelector({ options: (variableConfig as any).options });
           return isDefined(value)
             ? selector.select?.options.find((e) => (typeof e == 'string' ? e == value : e.value == value))
             : true;
@@ -46,6 +42,11 @@ export const compareActions = (actionA: CustomActionConfig | ActionConfig, actio
           return true;
         }
       }
+
+      if (Object.keys(serviceDataA).includes(key) && Object.keys(serviceDataB).includes(key)) {
+        return deepCompare(serviceDataA[key], serviceDataB[key]);
+      }
+
       return false;
     })
   )
